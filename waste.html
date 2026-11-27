@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waste Management Tool - Simplicity Living</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
-    <link rel="stylesheet" href="css/waste.css">
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <link rel="stylesheet" href="css/waste.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/icons.js?v=6"></script>
     <script src="js/simplicity-db.js"></script>
@@ -22,12 +22,17 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="embodied-carbon.html">Embodied Carbon</a></li>
                 <li><a href="energy.html">Energy</a></li>
-                <li><a href="a4a5-calculator.html" >Transport</a></li>
-                <li><a href="productivity.html">Site Activity</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html">A4 Transport</a></li>
+                        <li><a href="productivity.html">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
                 <li><a href="waste.html" class="active">Waste</a></li>
                 <li><a href="maintenance.html">Maintenance</a></li>
                 <li><a href="scoring.html">Scoring</a></li>
-                
             </ul>
             <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
@@ -109,6 +114,11 @@
                     <p style="text-align: center; color: #666; margin-top: 1rem; font-size: 0.9rem;">
                         Orange fill shows waste volume if stacked on ground floor area
                     </p>
+                    <div class="waste-project-bar">
+                        <span class="wpb-label">Load a Simplicity project:</span>
+                        <div class="wpb-chips" id="wasteProjectChips"></div>
+                        <button type="button" class="wpb-reset" onclick="resetWaste()">&#8634; Reset</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -269,9 +279,37 @@
             return { cls: 'high', label: '😟 High' };
         }
 
+        // Load one of the benchmark projects into the calculator + chart.
+        function selectWasteProject(btn, vol, area) {
+            document.getElementById('wasteVolume').value = vol;
+            document.getElementById('floorArea').value = area;
+            calculateWaste();
+            document.querySelectorAll('.wpb-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+        // Back to the neutral manual default.
+        function resetWaste() {
+            document.getElementById('wasteVolume').value = 50;
+            document.getElementById('floorArea').value = 500;
+            calculateWaste();
+            document.querySelectorAll('.wpb-chip').forEach(c => c.classList.remove('active'));
+        }
+
         initSimplicityDb().then(() => {
             const rows = dbQuery('SELECT * FROM waste_results ORDER BY sort_order, id');
             if (!rows.length) return;
+
+            // Quick-select chips for the calculator (clickable project bubbles).
+            const chipBar = document.getElementById('wasteProjectChips');
+            if (chipBar) {
+                chipBar.innerHTML = rows.map(r => {
+                    const h = Math.round((r.waste_volume / r.floor_area) * 1000);
+                    return `<button type="button" class="wpb-chip"
+                              onclick="selectWasteProject(this, ${r.waste_volume}, ${r.floor_area})">
+                              ${escapeHtml(r.project_name)}<small>${h}mm</small></button>`;
+                }).join('');
+            }
+
             const grid = document.getElementById('wasteCaseGrid');
             grid.innerHTML = '';
             rows.forEach(r => {

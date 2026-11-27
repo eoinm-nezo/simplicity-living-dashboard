@@ -327,3 +327,29 @@
     background: #fdecea;
     color: #dc3545;
 }
+
+/* Quick-select project bubbles below the chart + a reset */
+.waste-project-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem;
+    margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid #eee;
+}
+.wpb-label { font-weight: 700; color: #555; font-size: 0.95rem; flex-basis: 100%; }
+.wpb-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wpb-chip {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 0.5rem 1.1rem; border: 2px solid #e2e2e2; background: #fff; border-radius: 14px;
+    font-family: inherit; font-size: 0.92rem; font-weight: 700; color: #444; cursor: pointer;
+    line-height: 1.1; transition: all 0.15s ease;
+}
+.wpb-chip small { font-weight: 600; font-size: 0.68rem; color: #9a9a9a; }
+.wpb-chip:hover { border-color: var(--simplicity-orange); color: var(--simplicity-orange); }
+.wpb-chip:hover small { color: var(--simplicity-orange); }
+.wpb-chip.active { background: var(--simplicity-orange); border-color: var(--simplicity-orange); color: #fff; box-shadow: 0 4px 12px rgba(255,102,0,0.28); }
+.wpb-chip.active small { color: rgba(255,255,255,0.88); }
+.wpb-reset {
+    margin-left: auto; padding: 0.5rem 1.15rem; border: 2px solid #ddd; background: #fff;
+    border-radius: 14px; font-family: inherit; font-size: 0.88rem; font-weight: 700; color: #777; cursor: pointer;
+    transition: all 0.15s ease;
+}
+.wpb-reset:hover { border-color: #bbb; color: #333; background: #fafafa; }
+@media (max-width: 600px) { .wpb-reset { margin-left: 0; } }

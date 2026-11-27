@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Site Activity & Productivity - Simplicity Living</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
-    <link rel="stylesheet" href="css/productivity.css?v=19">
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <link rel="stylesheet" href="css/productivity.css?v=20">
     <link rel="stylesheet" href="css/calculator.css?v=3">
     <link rel="stylesheet" href="css/auth.css?v=2">
     <script type="importmap">
@@ -26,12 +26,17 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="embodied-carbon.html">Embodied Carbon</a></li>
                 <li><a href="energy.html">Energy</a></li>
-                <li><a href="a4a5-calculator.html" >Transport</a></li>
-                <li><a href="productivity.html" class="active">Site Activity</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle active" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html">A4 Transport</a></li>
+                        <li><a href="productivity.html" class="active">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
                 <li><a href="waste.html">Waste</a></li>
                 <li><a href="maintenance.html">Maintenance</a></li>
                 <li><a href="scoring.html">Scoring</a></li>
-                
             </ul>
             <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
@@ -45,6 +50,14 @@
 
     <!-- Main Content -->
     <div class="container">
+        <aside class="transport-nezo" aria-labelledby="site-nezo-title">
+            <div>
+                <h2 id="site-nezo-title">Calculate your own project for free</h2>
+                <p>Model your own construction-phase (A5) footprint with NEZO free access calculators.</p>
+            </div>
+            <a href="https://app.nezo-app.com/activity-hub/a5-construction" target="_blank" rel="noopener noreferrer">NEZO</a>
+        </aside>
+
         <!-- ================= Construction Programme (4D + Gantt + activity) ========= -->
         <section class="section" id="programme">
             <h2 class="section-title">Construction Programme</h2>

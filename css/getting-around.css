@@ -1,0 +1,88 @@
+/* Getting Around — route finder */
+.ga-lead { font-size: 1.1rem; line-height: 1.75; color: #556; max-width: 880px; margin-bottom: 1.5rem; }
+
+/* Project selector */
+.ga-projects { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+.ga-proj {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 0.55rem 1.1rem; border: 2px solid #e2e6ec; background: #fff; border-radius: 12px;
+  font-family: inherit; font-size: 0.98rem; font-weight: 800; color: #2a2f37; cursor: pointer;
+  line-height: 1.15; transition: all 0.15s ease;
+}
+.ga-proj small { font-weight: 500; font-size: 0.72rem; color: #9aa3b2; }
+.ga-proj:hover { border-color: var(--simplicity-orange-light); }
+.ga-proj.active { border-color: var(--simplicity-orange); background: #fff7f1; }
+.ga-proj.active small { color: var(--simplicity-orange-dark); }
+
+/* Two-column layout: list + map */
+.ga-layout { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 860px) { .ga-layout { grid-template-columns: 1fr; } }
+
+/* Mode toggle */
+.ga-modes { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+.ga-mode {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.55rem 0.6rem; border: 2px solid #e2e6ec; background: #fff; border-radius: 50px;
+  font-family: inherit; font-size: 0.88rem; font-weight: 700; color: #566171; cursor: pointer; transition: all 0.15s ease;
+}
+.ga-mode-em { font-size: 1.05rem; }
+.ga-mode:hover { border-color: #cfd6df; }
+.ga-mode.active { border-color: var(--simplicity-orange); background: var(--simplicity-orange); color: #fff; }
+
+/* Search (Google hook) */
+.ga-search { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; border: 1px solid #e2e6ec; border-radius: 10px; padding: 0 0.8rem; background: #fff; }
+.ga-search-ic { color: #9aa3b2; }
+.ga-search-in { flex: 1; border: none; outline: none; padding: 0.65rem 0; font-family: inherit; font-size: 0.92rem; background: transparent; }
+.ga-search-in:disabled { color: #aab2bd; cursor: not-allowed; }
+
+/* Destination list */
+.ga-dests { display: flex; flex-direction: column; gap: 0.5rem; }
+.ga-dest {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; text-align: left;
+  padding: 0.7rem 0.8rem; border: 1px solid #eaedf1; background: #fff; border-radius: 12px;
+  font-family: inherit; cursor: pointer; transition: all 0.15s ease;
+}
+.ga-dest:hover { border-color: #ffd4b5; background: #fffaf6; }
+.ga-dest.active { border-color: var(--simplicity-orange); background: #fff7f1; box-shadow: 0 4px 14px rgba(255,102,0,0.12); }
+.ga-dest-ic { font-size: 1.4rem; flex-shrink: 0; width: 2.2rem; text-align: center; }
+.ga-dest-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ga-dest-name { font-weight: 700; color: #2a2f37; font-size: 0.96rem; }
+.ga-dest-km { font-size: 0.74rem; color: #9aa3b2; }
+.ga-dest-times { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
+.ga-t { font-size: 0.74rem; color: #aab2bd; white-space: nowrap; }
+.ga-t.on { color: var(--simplicity-orange-dark); font-weight: 800; font-size: 0.82rem; }
+
+/* Map */
+.ga-mapwrap { position: sticky; top: 90px; }
+.ga-map {
+  width: 100%;
+  height: 560px;
+  border: 1px solid #e7ebf0;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+  overflow: hidden;
+  z-index: 0;
+}
+@media (max-width: 860px) { .ga-mapwrap { position: static; } .ga-map { height: 440px; } }
+.ga-map-fail { padding: 2rem; text-align: center; color: #8a93a0; }
+
+/* Custom Leaflet markers */
+.ga-mk {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 2px solid #cfd6df; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  font-size: 15px; line-height: 1;
+}
+.ga-mk-home {
+  width: 34px; height: 34px; background: var(--simplicity-orange); border-color: var(--simplicity-orange);
+  color: #fff; font-weight: 800; font-size: 16px;
+}
+.ga-mk-dest.sel { border-color: var(--simplicity-orange); border-width: 3px; width: 34px; height: 34px; font-size: 17px; box-shadow: 0 4px 10px rgba(255,102,0,0.35); }
+
+/* Leaflet chrome tidy-up */
+.leaflet-container { font-family: inherit; background: #eef3f1; }
+.leaflet-bar a { color: #44505e; }
+.ga-map-note { font-size: 0.8rem; color: #9aa3b2; line-height: 1.5; margin: 0.8rem 0 0; }
+
+/* leftover scaffold style */
+.ga-placeholder { background: #f6f7f9; border: 1px dashed #cfd6df; border-radius: 14px; padding: 3rem 2rem; text-align: center; color: #8a93a0; }

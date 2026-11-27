@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simplicity Living - Building Performance Dashboard</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <link rel="stylesheet" href="css/tour.css?v=7">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/auth.css?v=2">
     <style>
@@ -171,12 +172,17 @@
                 <li><a href="index.html" class="active">Home</a></li>
                 <li><a href="embodied-carbon.html">Embodied Carbon</a></li>
                 <li><a href="energy.html">Energy</a></li>
-                <li><a href="a4a5-calculator.html" >Transport</a></li>
-                <li><a href="productivity.html">Site Activity</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html">A4 Transport</a></li>
+                        <li><a href="productivity.html">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
                 <li><a href="waste.html">Waste</a></li>
                 <li><a href="maintenance.html">Maintenance</a></li>
                 <li><a href="scoring.html">Scoring</a></li>
-                
             </ul>
             <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
@@ -186,10 +192,10 @@
     <section class="hero">
         <h1>Building Better. Building Smarter.</h1>
         <p>Explore real data from 4 Simplicity projects showcasing industry-leading performance in embodied carbon, energy efficiency, and construction productivity.</p>
-        <a class="hero-tour" href="assets/reports/simplicity-tour.pdf" target="_blank" rel="noopener">
+        <a class="hero-tour" href="#tour" role="button" onclick="tourOpen();return false;">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="8,5 19,12 8,19"/></svg>
             Take the tour
-            <span class="hero-tour-sub">5 min &middot; what this is and how to read it</span>
+            <span class="hero-tour-sub">interactive &middot; what this is and how to read it</span>
         </a>
     </section>
 
@@ -239,13 +245,7 @@
                     </div>
                     <div class="timeline-reports">
                         <span class="reports-label">Reports</span>
-                        <div class="report-chips">
-                            <a class="report-chip chip-primary" href="assets/reports/waiatarua/waiatarua-carbon-story.pdf" target="_blank" rel="noopener">Full report</a>
-                            <a class="report-chip" href="assets/reports/waiatarua/waiatarua-embodied-carbon.pdf" target="_blank" rel="noopener">Embodied carbon</a>
-                            <a class="report-chip" href="assets/reports/waiatarua/waiatarua-energy.pdf" target="_blank" rel="noopener">Energy</a>
-                            <a class="report-chip" href="assets/reports/waiatarua/waiatarua-waste.pdf" target="_blank" rel="noopener">Waste</a>
-                        </div>
-                        <a class="reports-all" href="reports-waiatarua.html">Explore all reports &rarr;</a>
+                        <a class="report-view-btn" href="reports-waiatarua.html">View report &rarr;</a>
                     </div>
                 </article>
                 <article class="timeline-card">
@@ -389,8 +389,41 @@
     <section class="promo-section orange-bg">
         <h2>Simplicity Scoring System</h2>
         <p>Introducing our self-driven building performance assessment tool - inspired by leading green-building rating schemes, tailored for Simplicity. Evaluate your project across multiple sustainability dimensions and benchmark against industry standards.</p>
-        <a href="scoring.html" class="promo-btn white">Start Assessment</a>
+        <a href="scoring.html" class="promo-btn white">See Scoring</a>
     </section>
+
+    <!-- In-app platform tour ("journey") overlay -->
+    <div id="tourOverlay" class="tour-overlay" role="dialog" aria-modal="true" aria-label="Platform tour" onclick="if(event.target===this)tourClose()">
+        <div class="tour-modal">
+            <button class="tour-close" onclick="tourClose()" title="Close" aria-label="Close tour">&#10005;</button>
+            <div class="tour-appbar">
+                <span class="tour-appbar-brand">&#37; Simplicity</span>
+                <nav class="tour-appnav" id="tourAppnav" aria-label="Which page this slide is about">
+                    <span data-page="Home">Home</span>
+                    <span data-page="Embodied Carbon">Embodied Carbon</span>
+                    <span data-page="Energy">Energy</span>
+                    <span data-page="Transport">Transport</span>
+                    <span data-page="Site Activity">Site Activity</span>
+                    <span data-page="Waste">Waste</span>
+                    <span data-page="Maintenance">Maintenance</span>
+                    <span data-page="Scoring">Scoring</span>
+                </nav>
+            </div>
+            <div class="tour-stage" id="tourStage"></div>
+            <div class="tour-foot">
+                <button class="tour-nav tour-prev" id="tourPrevBtn" onclick="tourPrev()">&lsaquo; Back</button>
+                <div class="tour-dots" id="tourDots"></div>
+                <button class="tour-nav tour-next" id="tourNextBtn" onclick="tourNext()">Next &rsaquo;</button>
+            </div>
+            <div class="tour-bar">
+                <span class="tour-count" id="tourCount"></span>
+                <div class="tour-dls">
+                    <a class="tour-dl" href="assets/reports/simplicity-platform-report.pdf" download="Simplicity Performance Platform.pdf" target="_blank" rel="noopener" title="Download the full Simplicity Performance Platform report as a PDF">&#11015; <span class="lbl">Report (PDF)</span></a>
+                    <button class="tour-dl tour-dl-primary" onclick="tourDownloadPptx(this)" title="Download the report as an editable PowerPoint">&#11015; <span class="lbl">PowerPoint</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="footer">
@@ -405,6 +438,7 @@
 
     <!-- JavaScript -->
     <script src="js/icons.js?v=8"></script>
+    <script src="js/tour.js?v=6"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/simplicity-db.js?v=2"></script>
     <script src="js/scoring-methodology.js?v=1"></script>

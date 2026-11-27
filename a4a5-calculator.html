@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transport | Simplicity Living</title>
-<link rel="stylesheet" href="css/styles.css?v=4">
+<link rel="stylesheet" href="css/styles.css?v=6">
 <link rel="stylesheet" href="css/auth.css?v=2">
-<link rel="stylesheet" href="css/transport.css?v=3">
+<link rel="stylesheet" href="css/transport.css?v=4">
 </head>
 <body>
 <nav class="navbar">
@@ -15,117 +15,112 @@
                 <img src="assets/images/simplicity-logo.svg" alt="Simplicity Living" class="logo-img">
             </a>
             <ul class="nav-links">
-                <li>
-<a href="index.html">Home</a>
-</li>
-                <li>
-<a href="embodied-carbon.html">Embodied Carbon</a>
-</li>
-                <li>
-<a href="energy.html">Energy</a>
-</li>
-                <li>
-<a href="a4a5-calculator.html" class="active">Transport</a>
-</li>
-                <li>
-<a href="productivity.html">Site Activity</a>
-</li>
-                <li>
-<a href="waste.html">Waste</a>
-</li>
-                <li>
-<a href="maintenance.html">Maintenance</a>
-</li>
-                <li>
-<a href="scoring.html">Scoring</a>
-</li>
-                
+                <li><a href="index.html">Home</a></li>
+                <li><a href="embodied-carbon.html">Embodied Carbon</a></li>
+                <li><a href="energy.html">Energy</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle active" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html" class="active">A4 Transport</a></li>
+                        <li><a href="productivity.html">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
+                <li><a href="waste.html">Waste</a></li>
+                <li><a href="maintenance.html">Maintenance</a></li>
+                <li><a href="scoring.html">Scoring</a></li>
             </ul>
-            <div id="authNavBadge" class="auth-nav-badge">
-</div>
+            <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
     </nav>
 <section class="hero">
 <h1>Transport</h1>
-<p>A4 · Following the materials, from their source to our site.</p>
+<p>A4 &middot; following the materials, from where they are made to our site.</p>
 </section>
 <main class="container">
 <aside class="transport-nezo" aria-labelledby="transport-nezo-title">
     <div>
         <h2 id="transport-nezo-title">Calculate your own project for free</h2>
-        <p>Explore your project’s transport footprint with NEZO free access calculators.</p>
+        <p>Explore your project&rsquo;s transport footprint with NEZO free access calculators.</p>
     </div>
-    <a href="https://app.nezo-app.com/" target="_blank" rel="noopener noreferrer">NEZO</a>
+    <a href="https://app.nezo-app.com/activity-hub/a4-transport" target="_blank" rel="noopener noreferrer">NEZO</a>
 </aside>
+
+<!-- What A4 is -->
 <section class="section">
-<h2 class="section-title">A different way to count A4</h2>
-<div class="transport-grid">
-<article class="transport-card">
-<span class="eyebrow">THE INDUSTRY DEFAULT</span>
-<h3>A distance allowance</h3>
-<p>Material quantities are paired with assumed routes. A useful starting point, but it cannot tell the whole logistics story.</p>
-</article>
-<article class="transport-card accent">
-<span class="eyebrow">THE SIMPLICITY WAY</span>
-<h3>Follow the actual journey</h3>
-<p>Compare the same materials using supplier distances, delivery loads and transport modes. Open each element to follow the arithmetic and see where the model improves on a conventional baseline.</p>
-</article>
+<h2 class="section-title">What A4 is, in plain terms</h2>
+<p class="t-lead">Every material in a building has to get to site. <strong>A4 is the carbon of that journey</strong>, from the quarry, factory or port, to our door at 130 Ascot Avenue. Here is how to read it.</p>
+<div class="t-steps">
+    <div class="t-step"><span class="t-step-ic">&#x1F3ED;</span><h3>1 &middot; Made somewhere</h3><p>Concrete at a batching plant, steel at a mill, glass at a factory, here in New Zealand or overseas.</p></div>
+    <div class="t-step"><span class="t-step-ic">&#x1F69A;</span><h3>2 &middot; Travels to site</h3><p>By truck, by ship to a port, sometimes by rail. The further and heavier it is, the more fuel it takes.</p></div>
+    <div class="t-step"><span class="t-step-ic">&#x1F30D;</span><h3>3 &middot; Burns fuel = carbon</h3><p>That fuel is the A4 number. Buying local, filling the truck and making fewer trips all bring it down.</p></div>
 </div>
 </section>
+
+<!-- The journey map -->
 <section class="section">
-<h2 class="section-title">Waiatarua · Building A</h2>
+<h2 class="section-title">How materials reach Ascot Avenue</h2>
+<div id="transportMap"></div>
+</section>
+
+<!-- The result -->
+<section class="section">
+<h2 class="section-title">The result &middot; Waiatarua Building A</h2>
+<div id="transportStats"></div>
+<div id="transportBreakdown"></div>
+</section>
+
+<!-- How it's kept low -->
+<section class="section">
+<h2 class="section-title">How Simplicity keeps transport low</h2>
+<div class="t-how">
+    <div class="t-how-card"><span class="t-how-ic">&#x1F4CD;</span><h3>Source local</h3><p>Materials bought near the site travel minutes, not days. Most of Waiatarua&rsquo;s came from the Auckland region.</p></div>
+    <div class="t-how-card"><span class="t-how-ic">&#x1F69B;</span><h3>Fill the truck</h3><p>Fuller loads mean fewer trips for the same material. We model better utilisation than the default allowance.</p></div>
+    <div class="t-how-card"><span class="t-how-ic">&#x1F501;</span><h3>Fewer movements</h3><p>Consolidated, scheduled deliveries against a repeated design cut the number of truck movements.</p></div>
+    <div class="t-how-card"><span class="t-how-ic">&#x1F3D7;&#xFE0F;</span><h3>Pour in place</h3><p>In-situ concrete avoids trucking heavy precast panels in from a separate factory.</p></div>
+</div>
+</section>
+
+<!-- Go deeper: the technical detail, tucked away -->
+<section class="section">
+<details class="t-deeper">
+<summary><span class="t-deeper-tag">Go deeper</span> the full assessment, element workings and report</summary>
+<div class="t-deeper-body">
+<h3>Element-by-element comparison</h3>
 <p>Transport comparison carried over from Site Activity. These six element models are placeholders pending final substantiation, not verified delivery records.</p>
-<div id="transportTotals" class="transport-grid">
-</div>
-<label for="transportElement">Explore an element</label> <select id="transportElement">
-</select>
-<div id="transportWorkings" aria-live="polite">
-</div>
-</section>
-<section class="section">
-<h2 class="section-title">The supplied transport assessment</h2>
-<div id="assessmentSummary">
-</div>
-<label for="deliverySearch">Find a material or source</label> <input id="deliverySearch" type="search" placeholder="Search assessment…">
-<label>
-<input id="unresolvedOnly" type="checkbox"> Show unresolved quantities only</label>
-<p id="deliveryCount" aria-live="polite">
-</p>
+<div id="transportTotals" class="transport-grid"></div>
+<label for="transportElement">Explore an element</label> <select id="transportElement"></select>
+<div id="transportWorkings" aria-live="polite"></div>
+
+<h3>The supplied transport assessment</h3>
+<div id="assessmentSummary"></div>
+<label for="deliverySearch">Find a material or source</label> <input id="deliverySearch" type="search" placeholder="Search assessment&hellip;">
+<label><input id="unresolvedOnly" type="checkbox"> Show unresolved quantities only</label>
+<p id="deliveryCount" aria-live="polite"></p>
 <div class="transport-table">
 <table>
-<thead>
-<tr>
-<th>Material / evidence</th>
-<th>Mass</th>
-<th>Route</th>
-<th>A4 kgCO₂e</th>
-</tr>
-</thead>
-<tbody id="deliveryRows">
-</tbody>
+<thead><tr><th>Material / evidence</th><th>Mass</th><th>Route</th><th>A4 kgCO&#8322;e</th></tr></thead>
+<tbody id="deliveryRows"></tbody>
 </table>
 </div>
-<p>
-<a href="assets/data/nezo-transport-assessment.json" download>Download original assessment JSON</a>
+<p class="t-downloads">
+<a class="t-dl" href="assets/data/nezo-transport-assessment.json" download>&#11015; Download the assessment data (JSON)</a>
+<a class="t-dl t-dl-primary" href="https://app.nezo-app.com/activity-hub/a4-transport" target="_blank" rel="noopener">Open the full Nezo A4 report &rarr;</a>
 </p>
+</div>
+</details>
 </section>
 </main>
 <footer class="footer">
-<p>© 2026 Simplicity Living · A4 Transport</p>
+<p>&copy; 2026 Simplicity Living &middot; A4 Transport</p>
 </footer>
-<script src="js/a4a5-data.js?v=3">
-</script>
-<script src="js/greenstar-a45.js?v=2">
-</script>
-<script src="js/activity-data.js?v=2">
-</script>
-<script src="js/transport-assessment.js">
-</script>
-<script src="js/transport.js?v=1">
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-</script>
-<script src="js/supabase-client.js">
-</script>
+<script src="js/a4a5-data.js?v=3"></script>
+<script src="js/greenstar-a45.js?v=2"></script>
+<script src="js/activity-data.js?v=2"></script>
+<script src="js/transport-assessment.js"></script>
+<script src="js/transport.js?v=1"></script>
+<script src="js/transport-story.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
 </body>
 </html>

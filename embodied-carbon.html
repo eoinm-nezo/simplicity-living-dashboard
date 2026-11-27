@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Embodied Carbon Case Study - Simplicity Living</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
-    <link rel="stylesheet" href="css/productivity.css?v=7">
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <link rel="stylesheet" href="css/productivity.css?v=8">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/icons.js?v=6"></script>
@@ -23,12 +23,17 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="embodied-carbon.html" class="active">Embodied Carbon</a></li>
                 <li><a href="energy.html">Energy</a></li>
-                <li><a href="a4a5-calculator.html" >Transport</a></li>
-                <li><a href="productivity.html">Site Activity</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html">A4 Transport</a></li>
+                        <li><a href="productivity.html">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
                 <li><a href="waste.html">Waste</a></li>
                 <li><a href="maintenance.html">Maintenance</a></li>
                 <li><a href="scoring.html">Scoring</a></li>
-                
             </ul>
             <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
@@ -56,8 +61,8 @@
         <section class="section">
             <h2 class="section-title">Interactive Carbon Assessment Tool</h2>
             <div class="iframe-container">
-                <iframe 
-                    src="https://app.nezo-app.com/projects/proj-4ea5b833-cca3-449c-a123-c08fa12bee24" 
+                <iframe
+                    src="https://app.nezo-app.com/projects/proj-41f3ba51-f505-4464-ae70-05fe6c7bb6bd"
                     title="Nezo App Carbon Assessment"
                     allow="fullscreen">
                 </iframe>
@@ -65,6 +70,39 @@
             <p style="margin-top: 1rem; color: #666; font-style: italic; text-align: center;">
                 Nezo App - Embodied Carbon Analysis Platform
             </p>
+
+            <!-- View-only demo login for the embedded tool -->
+            <div class="demo-login" id="demoLogin">
+                <div class="demo-login-head">
+                    <span class="demo-login-tag">View-only sign in</span>
+                    <p>Sign in to explore the live model above with our shared read-only account. Copy each
+                       value and paste it into the Nezo sign-in box, then press <strong>Sign in</strong>.</p>
+                </div>
+                <div class="demo-cred-row">
+                    <span class="demo-cred-label">Email</span>
+                    <code class="demo-cred-val" id="demoEmail">simplicityviewonly@nezo-app.com</code>
+                    <button type="button" class="demo-copy" data-copy="demoEmail" onclick="copyDemoCred(this)">Copy</button>
+                </div>
+                <div class="demo-cred-row">
+                    <span class="demo-cred-label">Password</span>
+                    <code class="demo-cred-val" id="demoPassword">Simpleview</code>
+                    <button type="button" class="demo-copy" data-copy="demoPassword" onclick="copyDemoCred(this)">Copy</button>
+                </div>
+                <p class="demo-login-note">Read-only access to this project. No subscription or personal details required.</p>
+            </div>
+            <script>
+                function copyDemoCred(btn) {
+                    var el = document.getElementById(btn.dataset.copy);
+                    var text = el ? el.textContent.trim() : '';
+                    var done = function () { var o = btn.textContent; btn.textContent = 'Copied'; btn.classList.add('copied'); setTimeout(function () { btn.textContent = o; btn.classList.remove('copied'); }, 1500); };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(el); done(); });
+                    } else { fallbackCopy(el); done(); }
+                }
+                function fallbackCopy(el) {
+                    try { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); } catch (e) {}
+                }
+            </script>
         </section>
 
         <!-- Core Construction Elements Summary -->
@@ -73,10 +111,33 @@
             <p style="font-size: 1.1rem; margin-bottom: 0.5rem; line-height: 1.8;">
                 Quick-reference A1–A3 embodied carbon intensity by construction element &mdash; the Nezo App above shows full material-by-material totals; these cards distil each core element into a single comparable figure, normalised to the most meaningful unit for that element type.
             </p>
-            <p style="font-size: 0.9rem; color: #888; margin-bottom: 2rem;">
+            <p style="font-size: 0.9rem; color: #888; margin-bottom: 1.5rem;">
                 GFA-based elements (structure) are normalised per m&sup2; gross floor area &mdash; cladding and glazing are per m&sup2; external wall area.
             </p>
-            <div class="construction-elements">
+
+            <!-- Interactive 3-panel core-element explorer -->
+            <div class="ee-controls">
+                <div class="ee-ctrl-group">
+                    <span class="ee-ctrl-label">Project</span>
+                    <div class="ee-pills" id="eeProjects"></div>
+                </div>
+                <div class="ee-ctrl-group">
+                    <span class="ee-ctrl-label">Building</span>
+                    <div class="ee-pills" id="eeBuildings"></div>
+                </div>
+            </div>
+            <div class="ee-main">
+                <div class="ee-index" id="eeIndex"></div>
+                <div class="ee-cardwrap" id="eeCard"></div>
+                <div class="ee-imagewrap">
+                    <div class="ee-image" id="eeImage"></div>
+                    <p class="ee-image-cap" id="eeImageCap"></p>
+                </div>
+            </div>
+            <script src="js/element-explorer.js?v=1"></script>
+
+            <!-- Legacy static grid, retained hidden as a fallback -->
+            <div class="construction-elements" style="display:none" aria-hidden="true">
 
                 <!-- Foundation -->
                 <div class="element-card">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waiatarua Reports - Simplicity Living</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
+    <link rel="stylesheet" href="css/styles.css?v=6">
     <link rel="stylesheet" href="css/auth.css?v=2">
     <style>
         .reports-hero {
@@ -132,12 +132,17 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="embodied-carbon.html">Embodied Carbon</a></li>
                 <li><a href="energy.html">Energy</a></li>
-                <li><a href="a4a5-calculator.html" >Transport</a></li>
-                <li><a href="productivity.html">Site Activity</a></li>
+                <li class="nav-dropdown">
+                    <a href="productivity.html" class="nav-drop-toggle" aria-haspopup="true" onclick="this.parentNode.classList.toggle('open');return false;">Site Activity <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+                    <ul class="nav-drop-menu">
+                        <li><a href="a4a5-calculator.html">A4 Transport</a></li>
+                        <li><a href="productivity.html">A5 Activity</a></li>
+                    </ul>
+                </li>
+                <li><a href="getting-around.html">Getting Around</a></li>
                 <li><a href="waste.html">Waste</a></li>
                 <li><a href="maintenance.html">Maintenance</a></li>
                 <li><a href="scoring.html">Scoring</a></li>
-                
             </ul>
             <div id="authNavBadge" class="auth-nav-badge"></div>
         </div>
@@ -151,7 +156,81 @@
     </section>
 
     <div class="container">
+        <!-- Scope of analytical work across the four buildings -->
         <section class="section">
+            <p class="story-intro">
+                Waiatarua is four buildings, A through D. <strong>Building A</strong> is the one we have taken
+                the whole way: every analysis run end to end, so it carries the complete body of evidence. The
+                rest of the block shares the core assessments. Here is the work done on each.
+            </p>
+            <div class="story-table-wrap">
+                <table class="story-table">
+                    <thead>
+                        <tr>
+                            <th class="story-rowhead">Work completed</th>
+                            <th class="story-col-a">Building A<small>the full story</small></th>
+                            <th>Building B</th>
+                            <th>Building C</th>
+                            <th>Building D</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="story-rowhead">Nezo embodied carbon, cost &amp; weight analysis</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Structural comparative analysis</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Star assessment</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                            <td><span class="story-no">&ndash;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Green Star LCA</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Energy model analysis</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Waste assessment</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                        </tr>
+                        <tr>
+                            <td class="story-rowhead">Simplicity scoring</td>
+                            <td class="story-col-a"><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                            <td><span class="story-yes">&check;</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">The Story of Building A</h2>
             <div class="mindmap-wrap">
                 <svg class="mindmap" viewBox="0 0 1000 560" role="group" aria-label="Waiatarua reports, arranged around the building">
 

@@ -134,6 +134,41 @@
     margin-top: 0.4rem;
 }
 
+/* ── Core Element Explorer (interactive 3-panel) ─────────────────── */
+.ee-controls { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; margin-bottom: 1.6rem; }
+.ee-ctrl-group { display: flex; flex-direction: column; gap: 0.45rem; }
+.ee-ctrl-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #9aa3b2; }
+.ee-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ee-pill { padding: 0.45rem 1rem; border: 2px solid #e2e6ec; background: #fff; border-radius: 50px; font-family: inherit; font-size: 0.85rem; font-weight: 700; color: #566171; cursor: pointer; transition: all 0.15s ease; }
+.ee-pill:hover:not(:disabled):not(.active) { border-color: #cfd6df; }
+.ee-pill.active { border-color: #ff6600; background: #ff6600; color: #fff; }
+.ee-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+.ee-lock { font-size: 0.72rem; }
+
+.ee-main { display: grid; grid-template-columns: 210px minmax(250px, 300px) 1fr; gap: 1.5rem; align-items: start; }
+.ee-index { display: flex; flex-direction: column; gap: 0.35rem; }
+.ee-index-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem; border: 1px solid #eaedf1; border-left: 3px solid transparent; background: #fff; border-radius: 9px; cursor: pointer; text-align: left; font-family: inherit; font-size: 0.9rem; font-weight: 600; color: #44505e; transition: all 0.15s ease; }
+.ee-index-item:hover { background: #fafbfc; border-color: #dfe4ea; }
+.ee-index-item.active { border-left-color: #ff6600; background: #fff7f1; color: #cc5200; font-weight: 800; }
+.ee-index-ic { width: 26px; height: 26px; flex-shrink: 0; display: flex; }
+.ee-index-ic svg { width: 100%; height: 100%; }
+.ee-index-name { line-height: 1.2; }
+
+.ee-cardwrap .element-card { margin: 0; }
+.ee-card .element-icon svg { width: 56px; height: 56px; }
+
+.ee-imagewrap { display: flex; flex-direction: column; }
+.ee-image { border-radius: 14px; overflow: hidden; border: 1px solid #e7ebf0; background: linear-gradient(160deg, #f7f9fb, #eef2f5); display: flex; align-items: center; justify-content: center; min-height: 420px; }
+.ee-image img { width: 100%; height: 100%; max-height: 520px; object-fit: contain; display: block; }
+.ee-image-cap { font-size: 0.82rem; color: #9aa3b2; margin: 0.6rem 0 0; }
+
+@media (max-width: 900px) {
+  .ee-main { grid-template-columns: 1fr; }
+  .ee-index { flex-direction: row; flex-wrap: wrap; }
+  .ee-index-item { flex: 1 1 140px; }
+  .ee-image { min-height: 300px; }
+}
+
 /* Apartment Grid */
 .apartment-grid {
     display: grid;
@@ -801,3 +836,12 @@
     .sd-ov-bar { grid-area: bar; }
     .sd-ov-note { display: none; }
 }
+
+/* NEZO "calculate your own project for free" promo — shared with the Transport page */
+.transport-nezo{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 24px;padding:26px 32px;background:#edf7ef;border:1px solid #badbc2;border-radius:24px;box-shadow:0 4px 18px #00000005}
+.transport-nezo h2{margin:0 0 6px;font-size:23px;color:#292929;line-height:1.3}
+.transport-nezo p{margin:0;color:#405d48;line-height:1.5}
+.transport-nezo a{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;padding:13px 22px;border-radius:999px;background:#24643c;color:#fff;font-weight:700;text-decoration:none}
+.transport-nezo a:hover{background:#194c2c}
+.transport-nezo a:focus-visible{outline:3px solid #292929;outline-offset:4px}
+@media(max-width:600px){.transport-nezo{align-items:flex-start;flex-direction:column;padding:22px;gap:18px}.transport-nezo h2{font-size:21px}.transport-nezo a{width:100%;box-sizing:border-box}}
