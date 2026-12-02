@@ -68,7 +68,7 @@
     function render() {
         const banner = mode === 'blank'
             ? `<div class="act-mode act-mode-blank"><span class="act-mode-tag">Public tool</span> Blank shell — enter your own project's quantities and logistics to see how the Simplicity approach cuts A5.</div>`
-            : `<div class="act-mode act-mode-project"><span class="act-mode-tag">Substantiating</span> Prefilled with <strong>${esc(project.name)}</strong> data (${esc(project.location)}). Figures are placeholders pending final substantiation.</div>`;
+            : `<div class="act-mode act-mode-project"><span class="act-mode-tag">Substantiating</span> Prefilled with <strong>${esc(project.name)}</strong> data (${esc(project.location)}). Material quantities are from the Green Star embodied-carbon model (Block A); site-activity rates remain model estimates.</div>`;
 
         let inputsHtml = '';
         const ig = inputGroups();
@@ -291,7 +291,7 @@
         const ratio = simpTot > 0 ? gs.total / simpTot : 0;
         const a4Ratio = gs.a4Total > 0 ? simpA4 / gs.a4Total : 0;
 
-        host.innerHTML = `<section class="act-card act-workings"><h3>A5 construction — the workings</h3><p>Same element quantities, three references. Site figures remain model estimates pending substantiation. The Green Star site allowance is apportioned by mass; its coverage differs from the element plant and power model.</p><div class="w-cols"><div class="w-col"><h4>Green Star default</h4><table class="w-table"><tbody>${gsA5Rows}</tbody></table><strong>${kg(gs.a5Total)} kgCO₂e</strong></div><div class="w-col"><h4>Conventional baseline</h4><table class="w-table"><tbody>${blA5Rows}</tbody></table><strong>${kg(blA5)} kgCO₂e</strong></div><div class="w-col"><h4>Simplicity model</h4><table class="w-table"><tbody>${sA5Rows}</tbody></table><strong>${kg(simpA5)} kgCO₂e</strong></div></div><p>Transport results and their workings are on <a href="a4a5-calculator.html">Transport</a>.</p></section>`;
+        host.innerHTML = `<section class="act-card act-workings"><h3>A5 construction — the workings</h3><p>Same element quantities, three references. Material quantities are drawn from the Green Star model; the site plant and power rates remain model estimates. The Green Star site allowance is apportioned by mass; its coverage differs from the element plant and power model.</p><div class="w-cols"><div class="w-col"><h4>Green Star default</h4><table class="w-table"><tbody>${gsA5Rows}</tbody></table><strong>${kg(gs.a5Total)} kgCO₂e</strong></div><div class="w-col"><h4>Conventional baseline</h4><table class="w-table"><tbody>${blA5Rows}</tbody></table><strong>${kg(blA5)} kgCO₂e</strong></div><div class="w-col"><h4>Simplicity model</h4><table class="w-table"><tbody>${sA5Rows}</tbody></table><strong>${kg(simpA5)} kgCO₂e</strong></div></div><p>Transport results and their workings are on <a href="a4a5-calculator.html">Transport</a>.</p></section>`;
     }
 
     render();

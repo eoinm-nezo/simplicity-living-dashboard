@@ -6,9 +6,11 @@
     <title>Simplicity Scoring System - Simplicity Living</title>
     <link rel="stylesheet" href="css/styles.css?v=6">
     <link rel="stylesheet" href="css/scoring.css?v=7">
+    <link rel="stylesheet" href="css/project-lock.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/simplicity-db.js?v=2"></script>
+    <script src="js/project-lock.js?v=1"></script>
     <script src="js/icons.js?v=8"></script>
     <script src="js/scoring-criteria.js?v=4"></script>
     <script src="js/scoring-methodology.js?v=1"></script>
@@ -93,6 +95,7 @@
         <!-- Overall comparison across projects -->
         <section class="section">
             <h2 class="section-title">Project-to-Project Comparison</h2>
+            <p class="sl-chart-note" style="margin-bottom: 1rem;">Only Waiatarua is substantiated. The other projects are example figures, pending assessment.</p>
             <div id="trendStrip" class="trend-strip">
                 <!-- populated by scoring-view.js -->
             </div>
@@ -120,6 +123,7 @@
             <div class="building-selector" id="projectSelector">
                 <!-- populated by scoring-view.js -->
             </div>
+            <div id="scoringExampleBanner" style="margin: 0.6rem 0 0;"></div>
 
             <div class="view-toggle">
                 <button type="button" id="viewScorecardBtn" class="view-toggle-btn active" onclick="setScoreView('scorecard')">Score Wheel</button>
@@ -204,7 +208,7 @@
         </div>
     </footer>
 
-    <script src="js/scoring-view.js?v=6"></script>
+    <script src="js/scoring-view.js?v=7"></script>
     <!-- self-scorer hidden: <script src="js/scoring-self.js?v=3"></script> -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>

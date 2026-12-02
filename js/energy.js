@@ -213,7 +213,7 @@ const REPORT_PROJECTS = {
     lakeroad:    { buildings: [{ id: 'Whole site', file: SUMMARY, detail: DETAILED }] },
     morningside: { buildings: [{ id: 'Whole site', file: SUMMARY, detail: DETAILED }] }
 };
-let reportProject = 'reiputa';
+let reportProject = 'waiatarua';   // locked default; others are example only
 
 function renderReportTabs(activeIdx) {
     const wrap = document.getElementById('reportTabs');
@@ -245,13 +245,26 @@ function selectReportBuilding(idx) {
 }
 
 function selectReportProject(btn) {
-    document.querySelectorAll('#reportSelector .building-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#reportSelector .building-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.toggle('proj-example', !(window.slIsLiveProject && window.slIsLiveProject(b.dataset.reportProject)));
+    });
     btn.classList.add('active');
     reportProject = btn.dataset.reportProject;
+    applyEnergyReportExample();
     selectReportBuilding(0);
 }
 
-document.addEventListener('DOMContentLoaded', () => renderReportTabs(0));
+// Grey + flag the embedded report when an example (non-Waiatarua) project is shown
+function applyEnergyReportExample() {
+    const ex = !(window.slIsLiveProject && window.slIsLiveProject(reportProject));
+    const wrap = document.getElementById('reportFrameWrap');
+    const ban = document.getElementById('energyReportBanner');
+    if (wrap) wrap.classList.toggle('sl-is-example', ex);
+    if (ban) ban.innerHTML = ex && window.slExampleBannerHTML ? window.slExampleBannerHTML() : '';
+}
+
+document.addEventListener('DOMContentLoaded', () => { renderReportTabs(0); applyEnergyReportExample(); });
 
 // ─── Apartment Energy Deep Dive ───────────────────────────────────────────────
 const APARTMENT_APPLIANCES = [

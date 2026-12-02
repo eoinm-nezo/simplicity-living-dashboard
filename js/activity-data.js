@@ -371,7 +371,7 @@ const EL_FLOORS = {
     },
 
     viz(v, r, scenario) {
-        const levels = Math.max(1, Math.min(6, Math.round(_num(v.levels))));
+        const levels = Math.max(1, Math.min(7, Math.round(_num(v.levels))));
         const loads = Math.ceil((_num(v.floorArea) * _num(v.levels) * _num(v.thickness) / 1000) / 6.5) || 0;
         const fill = scenario === 'baseline' ? 48 : 72;
         let slabs = '';
@@ -744,15 +744,25 @@ const EL_CLADDING = {
 const ACTIVITY_ELEMENTS = { walls: EL_WALLS, foundation: EL_FOUNDATION, floors: EL_FLOORS, roof: EL_ROOF, windows: EL_WINDOWS, cladding: EL_CLADDING };
 
 // Per-project, per-element prefill (only overrides; missing inputs fall back to defaults).
-// Waiatarua is populated (placeholder figures pending substantiation); others = coming soon.
+// Waiatarua material quantities are DERIVED FROM THE GREEN STAR embodied-carbon calculator
+// for Building A (Block A), "greenstar (Building A) - recalculated 2026-11-28.xlsm", BoQ tab.
+// GFA = 6,700 m² (Metadata!B28). Figures below are the real bill-of-quantities volumes/areas:
+//   • foundation : 623 m³ in-situ concrete (piles, beams, slabs); 1,004 m² ground slab footprint.
+//   • walls      : 1,133 m³ Stackcell structural walls (190/140 mm) → 6,575 m² @ ~172 mm avg; 100 kg/m³ reinf.
+//   • floors     : 948 m³ ComFlor composite slabs over 7 suspended levels (Block A = 8 storeys, ~155 mm concrete).
+//   • roof       : 912 m² Colorsteel + 30 m³ softwood + light steel — NO concrete deck (concreteVol 0).
+//   • windows    : 6.61 m³ glass ≈ 1,100 m² glazing.
+//   • cladding   : 205 m³ clay brick veneer ≈ 2,930 m² @ ~178 kg/m².
+// Logistics distances (concreteKm/rebarKm/…) and the A5 site-activity params Green Star does not
+// itemise (excavation/spoil/hardfill, formwork reuse) remain Simplicity's own site figures.
 const ACTIVITY_PREFILL = {
     waiatarua: {
-        walls:      { wallArea: 2650, thickness: 200, rebarRate: 115, concreteKm: 13, rebarKm: 20, formworkReuse: 12 },
-        foundation: { footprint: 980, concreteVol: 205, rebarRate: 100, digVol: 360, hardfillVol: 150, concreteKm: 13, spoilKm: 11, hardfillKm: 18 },
-        floors:     { floorArea: 1150, levels: 6, thickness: 220, rebarRate: 100, concreteKm: 13, rebarKm: 20 },
-        roof:       { roofArea: 1150, concreteVol: 42, rebarRate: 85, timberVol: 52, steelMass: 17, concreteKm: 13, timberKm: 225, steelKm: 32 },
-        windows:    { windowArea: 880, unitMass: 34, seaKm: 5142, roadKm: 42 },
-        cladding:   { claddingArea: 2200, massPerM2: 178, brickKm: 16 }
+        walls:      { wallArea: 6575, thickness: 172, rebarRate: 100, concreteKm: 13, rebarKm: 20, formworkReuse: 12 },
+        foundation: { footprint: 1004, concreteVol: 623, rebarRate: 170, digVol: 360, hardfillVol: 150, concreteKm: 13, spoilKm: 11, hardfillKm: 18 },
+        floors:     { floorArea: 874, levels: 7, thickness: 155, rebarRate: 40, concreteKm: 13, rebarKm: 20 },
+        roof:       { roofArea: 912, concreteVol: 0, rebarRate: 85, timberVol: 30, steelMass: 3, concreteKm: 13, timberKm: 225, steelKm: 32 },
+        windows:    { windowArea: 1100, unitMass: 34, seaKm: 5142, roadKm: 42 },
+        cladding:   { claddingArea: 2930, massPerM2: 178, brickKm: 16 }
     }
     // reiputa / lakeroad / morningside: not yet substantiated → "coming soon"
 };
@@ -769,7 +779,7 @@ function activityHasData(projectKey, elementKey) {
 //  sit on one page.
 // =======================================================================================
 const ACTIVITY_BUILDING = {
-    waiatarua: { gfa: 7050, label: 'Waiatarua, Remuera — Block A' }
+    waiatarua: { gfa: 6700, label: 'Waiatarua, Remuera — Block A' }   // GFA from Green Star Metadata!B28
 };
 
 const GS_INVENTORY = {

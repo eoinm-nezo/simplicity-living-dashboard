@@ -10,12 +10,16 @@
   let mode = 'avg'; // 'avg' | 'best'
 
   // One row per project (latest assessment wins if a project were scored twice).
+  // Locked: only the substantiated project (Waiatarua) feeds the headline
+  // scorecard, so the figure is never diluted by example/placeholder projects.
   function latestPerProject() {
     if (typeof dbQuery !== 'function') return [];
     const rows = dbQuery('SELECT * FROM assessments ORDER BY datetime(created_at) ASC, id ASC');
     const byName = {};
     rows.forEach((r) => { byName[r.project_name] = r; });
-    return Object.keys(byName).map((k) => byName[k]);
+    const all = Object.keys(byName).map((k) => byName[k]);
+    const live = all.filter((r) => window.slIsLiveProject && window.slIsLiveProject(r.project_name));
+    return live.length ? live : all;
   }
 
   function render() {
@@ -49,9 +53,9 @@
 
     if (totalEl) {
       const totalPts = Math.round(totalAgg);
-      const lbl = mode === 'avg'
-        ? 'average across ' + rows.length + ' projects'
-        : 'best achieved per module';
+      const lbl = rows.length === 1
+        ? rows[0].project_name + ' · substantiated project'
+        : (mode === 'avg' ? 'average across ' + rows.length + ' projects' : 'best achieved per module');
       totalEl.innerHTML =
         `<span class="sc-total-num">${totalPts}</span>` +
         `<span class="sc-total-max">/ 140</span>` +

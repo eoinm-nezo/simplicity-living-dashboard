@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waste Management Tool - Simplicity Living</title>
     <link rel="stylesheet" href="css/styles.css?v=6">
-    <link rel="stylesheet" href="css/waste.css?v=3">
+    <link rel="stylesheet" href="css/waste.css?v=4">
+    <link rel="stylesheet" href="css/project-lock.css?v=2">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/icons.js?v=6"></script>
     <script src="js/simplicity-db.js"></script>
+    <script src="js/project-lock.js?v=1"></script>
     <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
 <body>
@@ -56,6 +58,31 @@
                 <p style="font-size: 1.1rem; line-height: 1.8;">
                     <strong>Lower is better!</strong> Our goal is to keep waste height below 100mm, demonstrating exceptional resource efficiency and waste minimization strategies.
                 </p>
+            </div>
+        </section>
+
+        <!-- Diversion from landfill (Greenstar/Homestar headline metric) -->
+        <section class="section">
+            <h2 class="section-title">Diversion From Landfill</h2>
+            <div class="diversion-hero">
+                <div class="diversion-gauge">
+                    <div class="dg-figure">70<span>%+</span></div>
+                    <div class="dg-label">minimum diversion target</div>
+                    <div class="dg-objective">80% objective</div>
+                </div>
+                <div class="diversion-copy">
+                    <p>Diversion rate, the share of construction waste kept out of landfill, is the headline measure for <strong>Greenstar</strong> and <strong>Homestar</strong>. Simplicity's Site Waste Management Plan commits every project to <strong>over 70% diversion, targeting 80%</strong>, through consistent on-site sorting across the development.</p>
+                    <div class="diversion-split">
+                        <div class="ds-item diverted"><strong>7</strong><span>streams sorted, recovered &amp; diverted</span></div>
+                        <div class="ds-item landfill"><strong>1</strong><span>stream to landfill (general waste)</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="waste-goals">
+                <span class="wg-chip">Timber sorting bins</span>
+                <span class="wg-chip">Consistent bins development-wide</span>
+                <span class="wg-chip">Bin-location site map, updated bi-monthly</span>
+                <span class="wg-chip">Enviro NZ Greenstar-accredited collection</span>
             </div>
         </section>
 
@@ -117,6 +144,7 @@
                     <div class="waste-project-bar">
                         <span class="wpb-label">Load a Simplicity project:</span>
                         <div class="wpb-chips" id="wasteProjectChips"></div>
+                        <div id="wasteExampleBanner" style="margin-top: 0.5rem;"></div>
                         <button type="button" class="wpb-reset" onclick="resetWaste()">&#8634; Reset</button>
                     </div>
                 </div>
@@ -229,30 +257,92 @@
             </div>
         </section>
 
-        <!-- Waste Reduction Strategies -->
+        <!-- Where it goes: waste streams + destinations -->
         <section class="section">
-            <h2 class="section-title">Simplicity Waste Reduction Strategies</h2>
-            <div class="nav-tiles">
-                <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="ruler"></div>
-                    <h3>Precision Planning</h3>
-                    <p>Accurate material ordering and cut lists minimize off-cuts and excess materials</p>
+            <h2 class="section-title">Where It Goes</h2>
+            <p class="waste-section-intro">Every stream is sorted on-site and sent to a dedicated recovery pathway. Only general waste goes to landfill, which is how the development reaches its diversion target.</p>
+            <div class="streams-grid">
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Timber</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; Pokeno Resource Recovery (chipped) &rarr; <strong>Golden Bay Cement</strong></div>
+                    <div class="stream-fate">Used as a fuel source</div>
                 </div>
-                <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="recycle"></div>
-                    <h3>On-Site Recycling</h3>
-                    <p>Segregated waste streams enable maximum material recovery and recycling</p>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Gypsum (plasterboard)</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; Pokeno Resource Recovery (chipped) &rarr; <strong>Hampton Downs Composting</strong></div>
+                    <div class="stream-fate">Soil conditioner</div>
                 </div>
-                <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="crane"></div>
-                    <h3>In-Situ Advantage</h3>
-                    <p>In-situ concrete reduces packaging waste and material transport damage</p>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Concrete</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; <strong>Pokeno Resource Recovery</strong></div>
+                    <div class="stream-fate">Road cover at Pokeno &amp; Hampton Downs</div>
                 </div>
-                <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="material"></div>
-                    <h3>Supplier Partnerships</h3>
-                    <p>Working with suppliers on returnable packaging and take-back schemes</p>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Hardfill</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; <strong>Pokeno Resource Recovery</strong></div>
+                    <div class="stream-fate">Road cover</div>
                 </div>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Scrap metal</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; <strong>Phoenix Metal Recyclers</strong></div>
+                    <div class="stream-fate">Recycled metal</div>
+                </div>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Cardboard</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; <strong>OJI Fibre Solutions</strong> (pulped)</div>
+                    <div class="stream-fate">Made into new cardboard</div>
+                </div>
+                <div class="stream-card">
+                    <div class="stream-head"><span class="stream-name">Plastic offcuts (pipe)</span><span class="stream-badge">Diverted</span></div>
+                    <div class="stream-flow">Sorted on-site &rarr; <strong>WM / Marley</strong> (wash, shred, granulise)</div>
+                    <div class="stream-fate">PVC &amp; HDPE recyclate for manufacturing</div>
+                </div>
+                <div class="stream-card is-landfill">
+                    <div class="stream-head"><span class="stream-name">General waste</span><span class="stream-badge landfill">Landfill</span></div>
+                    <div class="stream-flow">Patiki transfer station &rarr; <strong>Hampton Downs</strong></div>
+                    <div class="stream-fate">Landfill, the stream we work to shrink</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reduce / Reuse / Recycle framework -->
+        <section class="section">
+            <h2 class="section-title">Reduce, Reuse, Recycle</h2>
+            <div class="rrr-grid">
+                <div class="rrr-card reduce">
+                    <h3>Reduce</h3>
+                    <ul>
+                        <li>Work with suppliers to reduce packaging</li>
+                        <li>Order materials cut to the right size</li>
+                        <li>Return unused materials to suppliers</li>
+                        <li>Work with suppliers to avoid oversupply</li>
+                        <li>Store materials securely to avoid damage</li>
+                    </ul>
+                </div>
+                <div class="rrr-card reuse">
+                    <h3>Reuse &amp; Repurpose</h3>
+                    <ul>
+                        <li>Dedicated on-site area for materials kept for reuse</li>
+                        <li>Reuse materials on-site wherever possible</li>
+                        <li>Track excess materials suitable for reuse</li>
+                    </ul>
+                </div>
+                <div class="rrr-card recycle">
+                    <h3>Recycle</h3>
+                    <ul>
+                        <li>Sorted bins for timber, gypsum, concrete &amp; scrap metal</li>
+                        <li>Sorted bins for plastics, cardboard &amp; hardfill</li>
+                        <li>Partner with Enviro NZ Greenstar-accredited facilities</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monitoring & reporting -->
+        <section class="section">
+            <div class="monitor-note">
+                <h3>Tracking &amp; reporting</h3>
+                <p>Waste is recorded at every stage, with diversion and emission reporting through Enviro NZ's Greenstar-accredited platform: real-time tracking of collection, recycling and disposal, Greenstar / Homestar diversion reporting, and landfill plus transport emission reporting that ties site waste back to the project's carbon footprint.</p>
             </div>
         </section>
     </div>
@@ -260,7 +350,7 @@
     <!-- Footer -->
     <footer class="footer">
         <p>&copy; 2026 Simplicity Living. Building Performance Dashboard.</p>
-        <p>Waste management methodology based on Rebri waste planning standards</p>
+        <p>Construction waste approach based on Simplicity's Greenstar / Homestar Site Waste Management Plan (Enviro NZ)</p>
         <div class="footer-admin">
             <a href="admin.html" class="footer-admin-link" title="Admin — data management">
                 <span class="footer-admin-mark">%</span> Admin
@@ -280,12 +370,14 @@
         }
 
         // Load one of the benchmark projects into the calculator + chart.
-        function selectWasteProject(btn, vol, area) {
+        function selectWasteProject(btn, vol, area, live) {
             document.getElementById('wasteVolume').value = vol;
             document.getElementById('floorArea').value = area;
             calculateWaste();
             document.querySelectorAll('.wpb-chip').forEach(c => c.classList.remove('active'));
             if (btn) btn.classList.add('active');
+            const ban = document.getElementById('wasteExampleBanner');
+            if (ban) ban.innerHTML = (live === false && window.slExampleBannerHTML) ? window.slExampleBannerHTML() : '';
         }
         // Back to the neutral manual default.
         function resetWaste() {
@@ -293,6 +385,8 @@
             document.getElementById('floorArea').value = 500;
             calculateWaste();
             document.querySelectorAll('.wpb-chip').forEach(c => c.classList.remove('active'));
+            const ban = document.getElementById('wasteExampleBanner');
+            if (ban) ban.innerHTML = '';
         }
 
         initSimplicityDb().then(() => {
@@ -304,8 +398,9 @@
             if (chipBar) {
                 chipBar.innerHTML = rows.map(r => {
                     const h = Math.round((r.waste_volume / r.floor_area) * 1000);
-                    return `<button type="button" class="wpb-chip"
-                              onclick="selectWasteProject(this, ${r.waste_volume}, ${r.floor_area})">
+                    const live = window.slIsLiveProject ? window.slIsLiveProject(r.project_name) : false;
+                    return `<button type="button" class="wpb-chip${live ? '' : ' proj-example'}"
+                              onclick="selectWasteProject(this, ${r.waste_volume}, ${r.floor_area}, ${live})">
                               ${escapeHtml(r.project_name)}<small>${h}mm</small></button>`;
                 }).join('');
             }
@@ -315,8 +410,9 @@
             rows.forEach(r => {
                 const height = Math.round((r.waste_volume / r.floor_area) * 1000);
                 const rating = wasteRating(height);
+                const live = window.slIsLiveProject ? window.slIsLiveProject(r.project_name) : false;
                 const card = document.createElement('div');
-                card.className = 'case-card';
+                card.className = 'case-card' + (live ? '' : ' proj-example');
                 card.innerHTML = `
                     <h3>${escapeHtml(r.project_name)} <span style="font-weight:400;font-size:0.8rem;color:#666;">${escapeHtml(r.location || '')}</span></h3>
                     <div class="case-stats">

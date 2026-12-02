@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Life Cycle Cost & Maintenance - Simplicity Living</title>
     <link rel="stylesheet" href="css/styles.css?v=6">
-    <link rel="stylesheet" href="css/maintenance.css">
+    <link rel="stylesheet" href="css/maintenance.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
@@ -55,6 +55,12 @@
                     The Simplicity approach focuses on selecting durable materials and construction methods that minimize long-term maintenance while maintaining high performance standards.
                 </p>
             </div>
+            <div style="background: #eef3f6; padding: 1.5rem 2rem; border-radius: 8px; border-left: 4px solid #1f3a4d;">
+                <h3 style="margin: 0 0 0.6rem; color: #1f3a4d; font-size: 1.05rem;">How this schedule is built</h3>
+                <p style="font-size: 1rem; line-height: 1.7; margin: 0; color: #444;">
+                    The schedule follows the structure of a New Zealand <strong>Long Term Maintenance Plan (LTMP)</strong>, the capital-replacement plan a Body Corporate is required to fund under the <strong>Unit Titles Act 2010</strong>. Elements are grouped and given a <strong>life expectancy</strong> drawn from NAMS asset-lifecycle guidance and manufacturer data, then replaced on a <strong>like-for-like</strong> basis. Figures are indicative for common areas of a representative Simplicity building, exclude GST and inflation, and exclude routine operational servicing (annual washing, lamp replacement, lift and fire-system service contracts), which belongs in the annual operating budget.
+                </p>
+            </div>
         </section>
 
         <!-- Time Period Selector -->
@@ -77,11 +83,11 @@
                 <table class="maintenance-table" id="maintenanceTable">
                     <thead>
                         <tr>
-                            <th>Maintenance Item</th>
-                            <th>Frequency</th>
-                            <th>Cost per Occurrence</th>
-                            <th>Occurrences</th>
-                            <th>Total Cost</th>
+                            <th>Element</th>
+                            <th>Life expectancy</th>
+                            <th>Cost per cycle</th>
+                            <th>Replacements in period</th>
+                            <th>Total in period</th>
                         </tr>
                     </thead>
                     <tbody id="scheduleBody">
@@ -89,11 +95,23 @@
                     </tbody>
                     <tfoot>
                         <tr class="total-row">
-                            <td colspan="4"><strong>Total Maintenance Cost</strong></td>
+                            <td colspan="4"><strong>Total capital replacement over period</strong></td>
                             <td><strong id="totalCost">$0</strong></td>
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+            <p id="provisionNote" style="text-align: center; color: #555; margin-top: 1rem; font-size: 0.95rem;"></p>
+        </section>
+
+        <!-- Maintenance Fund Cash Flow -->
+        <section class="section">
+            <h2 class="section-title">Long Term Maintenance Fund</h2>
+            <p style="font-size: 1.05rem; line-height: 1.7; text-align: center; max-width: 820px; margin: 0 auto 1.5rem; color: #444;">
+                A flat annual provision is set aside each year so the fund can absorb the lumpy capital replacements as they fall due. The balance dips after big items (roof, detectors, interior repaint) and rebuilds between them, the same cash-flow a Body Corporate LTMP fund is designed to smooth.
+            </p>
+            <div class="chart-wrapper" style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <canvas id="fundChart" style="height: 360px;"></canvas>
             </div>
         </section>
 
@@ -186,8 +204,11 @@
             </div>
 
             <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; border-left: 4px solid #28a745;">
-                <p style="font-size: 1.1rem; line-height: 1.8; margin: 0;">
-                    <strong>Analysis Result:</strong> The Simplicity in-situ concrete methodology provides the lowest total cost of ownership over the building's lifespan, combining reasonable initial costs with minimal maintenance requirements and exceptional durability.
+                <p style="font-size: 1.1rem; line-height: 1.8; margin: 0 0 0.75rem;">
+                    <strong>Analysis Result:</strong> The Simplicity in-situ concrete methodology provides the lowest total cost of ownership over the building's lifespan, combining reasonable initial costs with minimal maintenance requirements and exceptional durability. Concrete structure and switchboards carry 35–40 year lifecycles before any capital replacement, so the heavy items in the schedule above are the serviceable fit-out and plant, not the structure itself.
+                </p>
+                <p style="font-size: 0.9rem; line-height: 1.6; margin: 0; color: #4a6b55;">
+                    Comparison totals are indicative, for illustrating relative cost of ownership between structural systems; they are not a project-specific quote.
                 </p>
             </div>
         </section>
@@ -197,24 +218,24 @@
             <h2 class="section-title">Key Maintenance Activities</h2>
             <div class="nav-tiles">
                 <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="comfort"></div>
-                    <h3>Roof Inspection & Maintenance</h3>
-                    <p>Annual inspections, minor repairs every 5 years, major work at 20-25 years</p>
-                </div>
-                <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="thermometer"></div>
-                    <h3>HVAC Systems</h3>
-                    <p>Annual servicing, filter changes, component replacement every 15-20 years</p>
+                    <div class="nav-tile-icon" data-icon="palette"></div>
+                    <h3>Exterior & Roofing</h3>
+                    <p>Soffit repaint ~8 yrs, spouting &amp; downpipes ~20 yrs, Colorsteel roof ~35 yrs</p>
                 </div>
                 <div class="nav-tile" style="pointer-events: none;">
                     <div class="nav-tile-icon" data-icon="flame"></div>
-                    <h3>Life Safety Systems</h3>
-                    <p>6-monthly fire system testing, sprinkler inspection, emergency lighting</p>
+                    <h3>Fire & Life Safety</h3>
+                    <p>Smoke &amp; heat detectors ~15 yrs, alarm panel ~20 yrs, plus 6-monthly testing</p>
                 </div>
                 <div class="nav-tile" style="pointer-events: none;">
-                    <div class="nav-tile-icon" data-icon="palette"></div>
-                    <h3>Facade & Exterior</h3>
-                    <p>Washing every 2 years, sealant maintenance every 5 years, repaint at 12-15 years</p>
+                    <div class="nav-tile-icon" data-icon="comfort"></div>
+                    <h3>Interior & Common Areas</h3>
+                    <p>Lobby &amp; stair repaint ~10 yrs, LED &amp; emergency lighting ~15 yrs, door hardware ~25 yrs</p>
+                </div>
+                <div class="nav-tile" style="pointer-events: none;">
+                    <div class="nav-tile-icon" data-icon="thermometer"></div>
+                    <h3>Building Services</h3>
+                    <p>Security ~12 yrs, gate &amp; ventilation plant ~15-18 yrs, lift modernisation ~20 yrs</p>
                 </div>
             </div>
         </section>
@@ -223,7 +244,7 @@
     <!-- Footer -->
     <footer class="footer">
         <p>&copy; 2026 Simplicity Living. Building Performance Dashboard.</p>
-        <p>Life cycle cost analysis based on industry standards and Simplicity project data</p>
+        <p>Life cycle costing structured on NZ Long Term Maintenance Plan practice (Unit Titles Act 2010) with NAMS asset lifecycles. Figures indicative, excl GST and inflation.</p>
         <div class="footer-admin">
             <a href="admin.html" class="footer-admin-link" title="Admin — data management">
                 <span class="footer-admin-mark">%</span> Admin
@@ -232,7 +253,7 @@
     </footer>
 
     <script src="js/icons.js?v=6"></script>
-    <script src="js/maintenance.js"></script>
+    <script src="js/maintenance.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/analytics.js"></script>

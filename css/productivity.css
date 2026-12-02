@@ -162,6 +162,52 @@
 .ee-image img { width: 100%; height: 100%; max-height: 520px; object-fit: contain; display: block; }
 .ee-image-cap { font-size: 0.82rem; color: #9aa3b2; margin: 0.6rem 0 0; }
 
+/* ── Core Element ↔ Structural Comparison toggle ─────────────────── */
+.ce-toggle { display: inline-flex; gap: 4px; background: #eef1f5; border-radius: 14px; padding: 5px; margin-bottom: 1.6rem; max-width: 100%; }
+.ce-toggle-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0.7rem 1.7rem; border: none; background: transparent; border-radius: 10px; cursor: pointer; font-family: inherit; color: #6b7482; transition: all 0.18s ease; text-align: left; }
+.ce-toggle-btn .ce-toggle-ttl { font-size: 1.08rem; font-weight: 800; }
+.ce-toggle-btn .ce-toggle-sub { font-size: 0.74rem; font-weight: 500; opacity: 0.85; }
+.ce-toggle-btn.active { background: #fff; color: #ff6600; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+/* Structural comparison layout: methodology list + 3D viewer */
+.struct-main { display: grid; grid-template-columns: minmax(300px, 430px) 1fr; gap: 1.5rem; align-items: start; }
+.struct-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.struct-card { text-align: left; border: 1px solid #e6e9ee; border-left: 3px solid transparent; background: #fff; border-radius: 10px; padding: 0.8rem 1rem; cursor: pointer; font-family: inherit; transition: all 0.15s ease; }
+.struct-card:hover { border-color: #d7dce3; }
+.struct-card.active { border-left-color: #ff6600; background: #fff7f1; box-shadow: 0 3px 12px rgba(255,102,0,0.1); }
+.struct-card-head { display: flex; flex-direction: column; margin-bottom: 0.55rem; }
+.struct-card-name { font-weight: 800; color: #2b2b2b; font-size: 1rem; }
+.struct-live { font-size: 0.64rem; background: #ff6600; color: #fff; border-radius: 10px; padding: 1px 7px; font-weight: 800; vertical-align: middle; margin-left: 4px; }
+.struct-card-sub { font-size: 0.78rem; color: #9aa3b2; }
+.struct-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.scs { display: flex; flex-direction: column; }
+.scs span { font-size: 0.66rem; color: #9aa3b2; text-transform: uppercase; letter-spacing: 0.03em; }
+.scs strong { font-size: 0.84rem; color: #333; }
+
+.struct-viewer { position: sticky; top: 90px; }
+.mv-stage { position: relative; height: 480px; border-radius: 14px; overflow: hidden; border: 1px solid #e7ebf0; background: linear-gradient(160deg, #f7f9fb, #eef2f5); }
+#mv-canvas { width: 100%; height: 100%; display: block; }
+.mv-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa3b2; font-size: 0.95rem; text-align: center; padding: 1.5rem; }
+.mv-buildings { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.mv-bbtn { border: 1px solid #d6dae0; background: #fff; border-radius: 8px; padding: 4px 10px; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: #566171; cursor: pointer; }
+.mv-bbtn.active { border-color: #ff6600; background: #ff6600; color: #fff; }
+/* Right-side element selector overlay */
+.mv-elements { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 3px; width: 168px; padding: 8px; background: rgba(255,255,255,0.84); backdrop-filter: blur(3px); border: 1px solid #e3e7ec; border-radius: 11px; box-shadow: 0 3px 12px rgba(20,30,40,0.09); }
+.mv-el-title { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #8a93a0; padding: 1px 5px 4px; }
+.mv-el-btn { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 0.82rem; font-weight: 600; color: #3d454f; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.mv-el-btn:hover { background: #eef1f4; }
+.mv-el-btn.active { background: #fff7f1; border-color: #ffd2ad; color: #c85a12; }
+.mv-el-all { font-weight: 700; margin-bottom: 1px; }
+.mv-el-sw { width: 13px; height: 13px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,0.18); }
+.struct-viewer-cap { font-size: 0.8rem; color: #9aa3b2; margin: 0.55rem 0 0; line-height: 1.4; }
+
+@media (max-width: 920px) {
+  .struct-main { grid-template-columns: 1fr; }
+  .struct-viewer { position: static; }
+  .ce-toggle { display: flex; }
+  .ce-toggle-btn { flex: 1; }
+}
+
 @media (max-width: 900px) {
   .ee-main { grid-template-columns: 1fr; }
   .ee-index { flex-direction: row; flex-wrap: wrap; }

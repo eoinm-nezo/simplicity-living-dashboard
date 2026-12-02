@@ -86,7 +86,7 @@
   var ELEMENTS = [
     { key: 'foundation', name: 'Foundation', icon: ICON.foundation, a13: 85, basis: 'per m² GFA', intensity: '~12 kgCO2e / apartment', img: 'assets/images/elements/foundation.png' },
     { key: 'walls', name: 'Concrete Structural Walls', icon: ICON.walls, a13: 140, basis: 'per m² GFA', intensity: '~20 kgCO2e / apartment', img: 'assets/images/elements/structural-walls.png' },
-    { key: 'floors', name: 'Suspended Concrete Floors', icon: ICON.floors, a13: 120, basis: 'per m² GFA · 6 levels', intensity: '~18 kgCO2e / floor / apartment', img: 'assets/images/elements/structural-floors.png' },
+    { key: 'floors', name: 'Suspended Concrete Floors', icon: ICON.floors, a13: 120, basis: 'per m² GFA · 7 levels', intensity: '~18 kgCO2e / floor / apartment', img: 'assets/images/elements/structural-floors.png' },
     { key: 'roof', name: 'Roof (Concrete + Timber + Steel)', icon: ICON.roof, a13: 95, basis: 'per m² GFA', intensity: '~14 kgCO2e / apartment', img: 'assets/images/elements/roof.png' },
     { key: 'windows', name: 'Windows & Glazing', icon: ICON.windows, a13: 55, basis: 'per m² ext. wall area', intensity: '~35% of external wall', img: 'assets/images/elements/windows.png' },
     { key: 'cladding', name: 'External Cladding', icon: ICON.cladding, a13: 45, basis: 'per m² ext. wall area', intensity: '~65% of external wall', img: 'assets/images/elements/cladding.png' }
@@ -104,11 +104,22 @@
 
   function renderProjects() {
     $('eeProjects').innerHTML = PROJECTS.map(function (p) {
-      return '<button type="button" class="ee-pill' + (p.key === state.project ? ' active' : '') + '"' +
-        (p.live ? '' : ' disabled title="Data coming soon"') +
-        ' onclick="eeSelectProject(\'' + p.key + '\')">' + p.name +
-        (p.live ? '' : ' <span class="ee-lock" aria-hidden="true">&#128274;</span>') + '</button>';
+      var cls = 'ee-pill' + (p.key === state.project ? ' active' : '') + (p.live ? '' : ' proj-example');
+      return '<button type="button" class="' + cls + '"' +
+        (p.live ? '' : ' title="Example only, pending assessment"') +
+        ' onclick="eeSelectProject(\'' + p.key + '\')">' + p.name + '</button>';
     }).join('');
+  }
+  function isExampleProject() {
+    var p = PROJECTS.filter(function (x) { return x.key === state.project; })[0];
+    return !p || !p.live;
+  }
+  function applyExampleState() {
+    var ex = isExampleProject();
+    var card = $('eeCard'), img = $('eeImage'), banner = $('eeExampleBanner');
+    if (card) card.classList.toggle('sl-is-example', ex);
+    if (img) img.classList.toggle('sl-is-example', ex);
+    if (banner) banner.innerHTML = ex ? (window.slExampleBannerHTML ? window.slExampleBannerHTML() : '') : '';
   }
   function renderBuildings() {
     var h = '';
@@ -139,14 +150,14 @@
     $('eeImage').innerHTML = '<img src="' + e.img + '" alt="' + e.name + ' shown in context on the building">';
     $('eeImageCap').textContent = e.name + ' — highlighted on the building model (same reference model for all buildings for now).';
   }
-  function renderAll() { renderIndex(); renderCard(); renderImage(); }
+  function renderAll() { renderIndex(); renderCard(); renderImage(); applyExampleState(); }
 
   window.eeSelectEl = function (i) { state.el = i; renderAll(); };
   window.eeSelectBuilding = function (n) { state.building = n; renderBuildings(); /* figures identical across buildings until data is updated */ };
   window.eeSelectProject = function (k) {
     var p = PROJECTS.filter(function (x) { return x.key === k; })[0];
-    if (!p || !p.live) return;
-    state.project = k; renderProjects();
+    if (!p) return;                 // Waiatarua live; others selectable but greyed + flagged
+    state.project = k; renderProjects(); applyExampleState();
   };
 
   function run() {

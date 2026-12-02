@@ -1,0 +1,41 @@
+/* Project lock styling — Waiatarua live; the other three greyed + flagged.
+ * Loaded on every page that lets you toggle between the four projects. */
+
+/* A non-live option in a project selector. Still clickable, but clearly muted.
+   Works with the common pill/button classes used across the app. */
+.proj-example:not(.active) { opacity: 0.5; filter: grayscale(0.75); }
+.proj-example:not(.active):hover { opacity: 0.75; }
+/* when actively selected, an example project reads AMBER (not the live orange),
+   to reinforce that you're off Waiatarua and looking at placeholder data. */
+.proj-example.active {
+  background: #f1a81e !important;
+  border-color: #d98f0c !important;
+  color: #fff !important;
+}
+.proj-example.active small { color: #fff6e6 !important; }
+
+/* The "example only" flag. Place it ABOVE a greyed region, never inside one. */
+.sl-example-banner {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: #fbf4e6; border: 1px solid #f0d9a8; color: #9a6a12;
+  border-radius: 50px; padding: 0.4rem 0.95rem;
+  font-size: 0.8rem; font-weight: 700; line-height: 1.2;
+}
+.sl-example-banner::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  background: #f1a81e; flex: none;
+}
+.sl-example-banner .lite { font-weight: 500; color: #b38b4a; }
+
+/* A data region (charts, cards, images) currently showing example data. */
+.sl-is-example { filter: grayscale(0.92) opacity(0.88); transition: filter 0.2s ease; }
+
+/* Quiet note under comparison charts that always mix all four projects. */
+.sl-chart-note {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-size: 0.8rem; color: #9aa3b2; margin-top: 0.5rem; line-height: 1.3;
+}
+.sl-chart-note::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: #c4c9d0; flex: none;
+}

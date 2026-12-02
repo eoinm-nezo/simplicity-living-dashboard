@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Embodied Carbon Case Study - Simplicity Living</title>
     <link rel="stylesheet" href="css/styles.css?v=6">
-    <link rel="stylesheet" href="css/productivity.css?v=8">
+    <link rel="stylesheet" href="css/productivity.css?v=10">
+    <link rel="stylesheet" href="css/project-lock.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/icons.js?v=6"></script>
     <script src="js/simplicity-db.js"></script>
+    <script src="js/project-lock.js?v=1"></script>
     <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
 <body>
@@ -115,26 +117,63 @@
                 GFA-based elements (structure) are normalised per m&sup2; gross floor area &mdash; cladding and glazing are per m&sup2; external wall area.
             </p>
 
-            <!-- Interactive 3-panel core-element explorer -->
-            <div class="ee-controls">
-                <div class="ee-ctrl-group">
-                    <span class="ee-ctrl-label">Project</span>
-                    <div class="ee-pills" id="eeProjects"></div>
+            <!-- Giant view toggle: Core Element ↔ Structural Comparison -->
+            <div class="ce-toggle" role="tablist" aria-label="Carbon view">
+                <button type="button" class="ce-toggle-btn active" id="ceTogCore" role="tab" aria-selected="true" onclick="ceShow('core')">
+                    <span class="ce-toggle-ttl">Core Element Carbon</span>
+                    <span class="ce-toggle-sub">A1–A3 intensity, element by element</span>
+                </button>
+                <button type="button" class="ce-toggle-btn" id="ceTogStruct" role="tab" aria-selected="false" onclick="ceShow('struct')">
+                    <span class="ce-toggle-ttl">Structural Comparison</span>
+                    <span class="ce-toggle-sub">Building A, five ways to build it, in 3D</span>
+                </button>
+            </div>
+
+            <!-- VIEW 1: Core element explorer -->
+            <div id="coreElementView">
+                <div class="ee-controls">
+                    <div class="ee-ctrl-group">
+                        <span class="ee-ctrl-label">Project</span>
+                        <div class="ee-pills" id="eeProjects"></div>
+                    </div>
+                    <div class="ee-ctrl-group">
+                        <span class="ee-ctrl-label">Building</span>
+                        <div class="ee-pills" id="eeBuildings"></div>
+                    </div>
                 </div>
-                <div class="ee-ctrl-group">
-                    <span class="ee-ctrl-label">Building</span>
-                    <div class="ee-pills" id="eeBuildings"></div>
+                <div id="eeExampleBanner" style="margin: 0.2rem 0 1rem;"></div>
+                <div class="ee-main">
+                    <div class="ee-index" id="eeIndex"></div>
+                    <div class="ee-cardwrap" id="eeCard"></div>
+                    <div class="ee-imagewrap">
+                        <div class="ee-image" id="eeImage"></div>
+                        <p class="ee-image-cap" id="eeImageCap"></p>
+                    </div>
                 </div>
             </div>
-            <div class="ee-main">
-                <div class="ee-index" id="eeIndex"></div>
-                <div class="ee-cardwrap" id="eeCard"></div>
-                <div class="ee-imagewrap">
-                    <div class="ee-image" id="eeImage"></div>
-                    <p class="ee-image-cap" id="eeImageCap"></p>
+
+            <!-- VIEW 2: Structural comparison (5 methodologies + 3D model) -->
+            <div id="structuralView" style="display:none;">
+                <p style="font-size: 1rem; color: #555; margin-bottom: 1.25rem; line-height: 1.7; max-width: 960px;">
+                    Building A modelled <strong>five ways</strong> &mdash; in-situ concrete, StackCell (Simplicity's method), precast, structural steel and CLT &mdash; each a full structural model measured for cost, upfront carbon and weight. Pick a methodology to see its result and its 3D model.
+                </p>
+                <div class="struct-main">
+                    <div class="struct-list" id="structList"></div>
+                    <div class="struct-viewer">
+                        <div class="mv-stage">
+                            <div id="mv-canvas" data-mv-initial="structural"></div>
+                            <div id="mv-elements" class="mv-elements"></div>
+                            <div id="mv-loading" class="mv-loading"><span>Preparing the 3D model&hellip;</span></div>
+                        </div>
+                        <p class="struct-viewer-cap" id="structViewerCap">Drag to orbit &middot; scroll to zoom</p>
+                    </div>
                 </div>
             </div>
-            <script src="js/element-explorer.js?v=1"></script>
+
+            <script src="js/element-explorer.js?v=2"></script>
+            <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+            <script src="js/model-viewer.js?v=7"></script>
+            <script src="js/structural-compare.js?v=1"></script>
 
             <!-- Legacy static grid, retained hidden as a fallback -->
             <div class="construction-elements" style="display:none" aria-hidden="true">
@@ -216,7 +255,7 @@
                             <strong>120 kgCO2e/m²</strong>
                         </div>
                     </div>
-                    <div class="element-basis">per m&sup2; GFA &middot; 6 levels</div>
+                    <div class="element-basis">per m&sup2; GFA &middot; 7 levels</div>
                     <div class="element-intensity">~18 kgCO2e / floor / apartment</div>
                 </div>
 
@@ -489,12 +528,13 @@
                     <button type="button" class="building-btn" data-project="0" onclick="selectLcaProject(0)">Reiputa<small>Mt Wellington</small></button>
                     <button type="button" class="building-btn" data-project="1" onclick="selectLcaProject(1)">Waiatarua<small>Remuera</small></button>
                     <button type="button" class="building-btn" data-project="2" onclick="selectLcaProject(2)">Lake Road<small>Northcote</small></button>
-                    <button type="button" class="building-btn active" data-project="3" onclick="selectLcaProject(3)">Morningside Dr<small>Morningside</small></button>
+                    <button type="button" class="building-btn" data-project="3" onclick="selectLcaProject(3)">Morningside Dr<small>Morningside</small></button>
                 </div>
 
-                <p id="lcaProjectSummary" style="text-align: center; font-size: 1.05rem; color: #333; margin-bottom: 1.5rem;"></p>
+                <p id="lcaProjectSummary" style="text-align: center; font-size: 1.05rem; color: #333; margin-bottom: 0.5rem;"></p>
+                <div id="lcaExampleBanner" style="text-align: center; margin-bottom: 1rem;"></div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div id="lcaChartGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
                     <div style="position: relative; height: 400px;">
                         <canvas id="lcaBreakdownChart"></canvas>
                     </div>
@@ -509,24 +549,24 @@
                 <h3 style="margin-bottom: 1rem; color: #333;">Key Achievements & Insights</h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
                     <div style="background: white; padding: 1.5rem; border-radius: 4px;">
-                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">42%</div>
-                        <strong style="color: #333;">Total LCA Reduction</strong><br>
-                        <span style="font-size: 0.9rem; color: #666;">Reiputa to Morningside Drive across all modules</span>
+                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">363</div>
+                        <strong style="color: #333;">kgCO&#8322;e/m&sup2;</strong><br>
+                        <span style="font-size: 0.9rem; color: #666;">Building A upfront carbon (A1&ndash;A5), Green Star measured over 6,700 m&sup2;</span>
                     </div>
                     <div style="background: white; padding: 1.5rem; border-radius: 4px;">
-                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">485</div>
-                        <strong style="color: #333;">kgCO2e/m²</strong><br>
-                        <span style="font-size: 0.9rem; color: #666;">Morningside Drive total life cycle carbon intensity</span>
+                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">416</div>
+                        <strong style="color: #333;">kgCO&#8322;e/m&sup2;</strong><br>
+                        <span style="font-size: 0.9rem; color: #666;">Four-building development average, Blocks A&ndash;D (29,860 m&sup2;)</span>
                     </div>
                     <div style="background: white; padding: 1.5rem; border-radius: 4px;">
-                        <div style="font-size: 2.5rem; color: #28a745; font-weight: bold; margin-bottom: 0.5rem;">-35</div>
-                        <strong style="color: #333;">kgCO2e/m² Module D</strong><br>
-                        <span style="font-size: 0.9rem; color: #666;">Net benefit from material reuse & recycling</span>
+                        <div style="font-size: 2.5rem; color: #28a745; font-weight: bold; margin-bottom: 0.5rem;">~1%</div>
+                        <strong style="color: #333;">Operational-energy spread</strong><br>
+                        <span style="font-size: 0.9rem; color: #666;">between structural frames over 50 years &mdash; concrete and timber within ~1%</span>
                     </div>
                     <div style="background: white; padding: 1.5rem; border-radius: 4px;">
-                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">65%</div>
-                        <strong style="color: #333;">In-Situ Advantage</strong><br>
-                        <span style="font-size: 0.9rem; color: #666;">vs typical precast construction methodology</span>
+                        <div style="font-size: 2.5rem; color: #ff6600; font-weight: bold; margin-bottom: 0.5rem;">13%</div>
+                        <strong style="color: #333;">below precast concrete</strong><br>
+                        <span style="font-size: 0.9rem; color: #666;">Simplicity is the lowest-carbon of the conventional concrete &amp; steel systems (mass timber lower again)</span>
                     </div>
                 </div>
             </div>
@@ -884,18 +924,30 @@
             });
             stackedChart.update();
 
-            // Active button + summary text
+            // Active + example-greyed buttons
+            const live = slIsLiveProject(project.name);
             document.querySelectorAll('#lcaProjectSelector .building-btn').forEach(btn => {
-                btn.classList.toggle('active', Number(btn.dataset.project) === index);
+                const i = Number(btn.dataset.project);
+                btn.classList.toggle('active', i === index);
+                btn.classList.toggle('proj-example', !slIsLiveProject((lcaProjects[i] || {}).name));
             });
-            const best = index === 3 ? ' — our best-performing project' : '';
+            // Grey + flag the charts when an example (non-Waiatarua) project is shown
+            document.getElementById('lcaChartGrid').classList.toggle('sl-is-example', !live);
+            document.getElementById('lcaExampleBanner').innerHTML = live ? '' : slExampleBannerHTML();
             document.getElementById('lcaProjectSummary').innerHTML =
                 `<strong>${project.name}</strong>, ${project.location} &middot; ` +
-                `<strong style="color:#ff6600;">${lcaData.totals[index]} kgCO2e/m²</strong> net whole-of-life (A–D)${best}`;
+                `<strong style="color:#ff6600;">${lcaData.totals[index]} kgCO2e/m²</strong> net whole-of-life (A–D)`;
         }
 
-        // Initialise on the best-performing project (Morningside Drive)
-        selectLcaProject(3);
+        // Index of the one live project (Waiatarua); every toggle defaults here
+        function liveLcaIndex() {
+            for (let i = 0; i < lcaProjects.length; i++) {
+                if (slIsLiveProject((lcaProjects[i] || {}).name)) return i;
+            }
+            return 0;
+        }
+
+        selectLcaProject(liveLcaIndex());
 
         // Pull live values from the shared SQLite database (editable via Admin)
         // and refresh all three charts. Falls back to the built-in values above
@@ -931,7 +983,7 @@
                 btn.innerHTML = escapeHtml(r.project_name) + '<small>' + escapeHtml(r.location || '') + '</small>';
                 selector.appendChild(btn);
             });
-            selectLcaProject(rows.length - 1);
+            selectLcaProject(liveLcaIndex());
         }).catch(err => console.warn('LCA DB load failed, using built-in data:', err));
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

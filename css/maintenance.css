@@ -94,11 +94,28 @@
     background: #f9f9f9;
 }
 
+.maintenance-table td:nth-child(2),
 .maintenance-table td:nth-child(3),
 .maintenance-table td:nth-child(4),
 .maintenance-table td:nth-child(5) {
     text-align: center;
 }
+
+/* Element-group header rows inside the schedule */
+.maintenance-table tr.group-row td {
+    background: #1f3a4d;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.55rem 1rem;
+}
+.maintenance-table tr.group-row:hover td { background: #1f3a4d; }
+
+/* Items whose next replacement falls beyond the selected period */
+.maintenance-table tr.beyond-period td { color: #9aa3b2; }
+.maintenance-table td small { color: #8a93a0; font-weight: 400; }
 
 .total-row {
     background: #ff6600 !important;

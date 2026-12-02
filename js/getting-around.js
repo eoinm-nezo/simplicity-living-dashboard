@@ -71,11 +71,18 @@
   function cur() { return PROJECTS[state.proj]; }
 
   // ── Panels (re-rendered on interaction) ─────────────────────────────────────
+  function isExampleProj(p) { return !(window.slIsLiveProject ? window.slIsLiveProject(p.key) : false); }
   function renderProjects() {
     document.getElementById('gaProjects').innerHTML = PROJECTS.map(function (p, i) {
-      return '<button type="button" class="ga-proj' + (i === state.proj ? ' active' : '') + '" onclick="gaSelectProject(' + i + ')">' +
+      return '<button type="button" class="ga-proj' + (i === state.proj ? ' active' : '') + (isExampleProj(p) ? ' proj-example' : '') + '" onclick="gaSelectProject(' + i + ')">' +
         p.name + '<small>' + p.place + '</small></button>';
     }).join('');
+  }
+  function applyGaExample() {
+    var ex = isExampleProj(cur());
+    var lay = document.getElementById('gaLayout'), ban = document.getElementById('gaExample');
+    if (lay) lay.classList.toggle('sl-is-example', ex);
+    if (ban) ban.innerHTML = ex && window.slExampleBannerHTML ? window.slExampleBannerHTML() : '';
   }
   function renderPanel() {
     var p = cur(), on = false; // Google search hook (disabled until a key is added)
@@ -164,14 +171,15 @@
     host.className = 'ga-finder';
     host.innerHTML =
       '<div class="ga-projects" id="gaProjects"></div>' +
-      '<div class="ga-layout">' +
+      '<div id="gaExample" style="margin:0 0 1rem;"></div>' +
+      '<div class="ga-layout" id="gaLayout">' +
       '<div class="ga-panel" id="gaPanel"></div>' +
       '<div class="ga-mapwrap"><div id="gaMap" class="ga-map"></div>' +
       '<p class="ga-map-note">Real Auckland map, routes follow the roads. Times are indicative; add a Google Maps key for live, door-to-door routing and address search.</p>' +
       '</div></div>';
   }
 
-  window.gaSelectProject = function (i) { state.proj = i; state.dest = 0; renderProjects(); renderPanel(); updateMap(true); };
+  window.gaSelectProject = function (i) { state.proj = i; state.dest = 0; renderProjects(); renderPanel(); applyGaExample(); updateMap(true); };
   window.gaSelectMode = function (id) { state.mode = id; renderPanel(); drawRoute(); };
   window.gaSelectDest = function (i) { state.dest = i; renderPanel(); drawMarkers(); drawRoute(); };
 
@@ -179,6 +187,7 @@
     buildShell();
     renderProjects();
     renderPanel();
+    applyGaExample();
     initMap();
     // Leaflet needs a tick to size the container correctly.
     setTimeout(function () { if (map) map.invalidateSize(); updateMap(true); }, 60);

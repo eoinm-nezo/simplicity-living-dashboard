@@ -6,10 +6,12 @@
     <title>Energy Performance Case Study - Simplicity Living</title>
     <link rel="stylesheet" href="css/styles.css?v=6">
     <link rel="stylesheet" href="css/energy.css?v=2">
+    <link rel="stylesheet" href="css/project-lock.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
     <script src="js/icons.js?v=6"></script>
     <script src="js/simplicity-db.js?v=2"></script>
+    <script src="js/project-lock.js?v=1"></script>
     <link rel="stylesheet" href="css/auth.css?v=2">
 </head>
 <body>
@@ -557,11 +559,12 @@
                 The complete Nezo EnergyPlus analysis for each project &mdash; annual consumption breakdown, monthly profiles and HVAC performance. Choose a project, then a building within it.
             </p>
             <div class="building-selector" id="reportSelector">
-                <button type="button" class="building-btn active" data-report-project="reiputa" onclick="selectReportProject(this)">Reiputa<small>Mt Wellington</small></button>
-                <button type="button" class="building-btn" data-report-project="waiatarua" onclick="selectReportProject(this)">Waiatarua<small>Remuera</small></button>
-                <button type="button" class="building-btn" data-report-project="lakeroad" onclick="selectReportProject(this)">Lake Road<small>Northcote</small></button>
-                <button type="button" class="building-btn" data-report-project="morningside" onclick="selectReportProject(this)">Morningside Drive<small>Morningside</small></button>
+                <button type="button" class="building-btn proj-example" data-report-project="reiputa" onclick="selectReportProject(this)">Reiputa<small>Mt Wellington</small></button>
+                <button type="button" class="building-btn active" data-report-project="waiatarua" onclick="selectReportProject(this)">Waiatarua<small>Remuera</small></button>
+                <button type="button" class="building-btn proj-example" data-report-project="lakeroad" onclick="selectReportProject(this)">Lake Road<small>Northcote</small></button>
+                <button type="button" class="building-btn proj-example" data-report-project="morningside" onclick="selectReportProject(this)">Morningside Drive<small>Morningside</small></button>
             </div>
+            <div id="energyReportBanner" style="margin: 0.6rem 0 0;"></div>
             <div class="report-toolbar">
                 <div class="report-tabs" id="reportTabs" role="tablist" aria-label="Building within project"></div>
                 <a class="report-chip" id="detailedReportChip"
@@ -570,7 +573,7 @@
                     Detailed energy summary
                 </a>
             </div>
-            <div class="iframe-container report-frame">
+            <div class="iframe-container report-frame" id="reportFrameWrap">
                 <iframe id="reportFrame" src="assets/reports/nezo-energy-summary.html" title="Nezo Energy Results Summary"></iframe>
             </div>
         </section>
@@ -610,8 +613,8 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-    <script src="js/model-viewer.js?v=4"></script>
-    <script src="js/energy.js?v=3"></script>
+    <script src="js/model-viewer.js?v=7"></script>
+    <script src="js/energy.js?v=4"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js?v=2"></script>
     <script src="js/analytics.js?v=2"></script>

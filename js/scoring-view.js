@@ -10,6 +10,11 @@ let assessmentRows = [];
 let selectedIndex = 0;
 let wheelChart = null;
 
+// ── project lock: only Waiatarua is substantiated; others are example only ───
+function scIsLive(i) { const r = assessmentRows[i]; return !!(r && window.slIsLiveProject && window.slIsLiveProject(r.project_name)); }
+function scLiveIndex() { for (let i = 0; i < assessmentRows.length; i++) if (scIsLive(i)) return i; return Math.max(0, assessmentRows.length - 1); }
+function scColor(i) { return scIsLive(i) ? '#ff6600' : (window.SL_GREY || '#c4c9d0'); }
+
 // ── per-row evidence helpers ───────────────────────────────────────────────
 function answersOf(row) { try { return JSON.parse(row.answers_json || '{}'); } catch (e) { return {}; } }
 function critDataOf(row) { return answersOf(row).criteria || {}; }
@@ -48,7 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         buildTotalsTrend();
         buildRadar();
         buildProjectSelector();
-        selectProject(assessmentRows.length - 1);
+        selectProject(scLiveIndex());
     } catch (err) {
         console.error('Benchmark view failed to load:', err);
         document.getElementById('trendStrip').innerHTML =
@@ -80,7 +85,7 @@ function buildTrendStrip() {
             delta < 0 ? `<span class="delta down">▼ ${delta}</span>` :
                         `<span class="delta flat">— 0</span>`;
         const card = document.createElement('div');
-        card.className = 'trend-card' + (i === assessmentRows.length - 1 ? ' latest' : '');
+        card.className = 'trend-card' + (i === assessmentRows.length - 1 ? ' latest' : '') + (scIsLive(i) ? '' : ' proj-example');
         card.innerHTML = `
             <div class="trend-project">${escapeHtml(row.project_name)}</div>
             <div class="trend-location">${escapeHtml(row.location || '')}</div>
@@ -107,7 +112,7 @@ function buildTotalsTrend() {
             datasets: [{
                 label: 'Combined points (all modules)', data: assessmentRows.map(totalOf),
                 borderColor: '#ff6600', backgroundColor: 'rgba(255,102,0,0.08)', borderWidth: 3,
-                pointRadius: 7, pointBackgroundColor: '#ff6600', pointBorderColor: '#fff', pointBorderWidth: 2,
+                pointRadius: 7, pointBackgroundColor: assessmentRows.map((r, i) => scColor(i)), pointBorderColor: '#fff', pointBorderWidth: 2,
                 fill: true, tension: 0.35
             }]
         },
@@ -128,12 +133,12 @@ function buildRadar() {
         data: {
             labels: BENCHMARK_MODULES.map(m => m.name),
             datasets: assessmentRows.map((row, i) => ({
-                label: row.project_name,
+                label: row.project_name + (scIsLive(i) ? '' : ' (example)'),
                 data: BENCHMARK_MODULES.map(m => moduleEarned(row, m)),
-                borderColor: PROJECT_COLORS[i % PROJECT_COLORS.length],
-                backgroundColor: PROJECT_COLORS[i % PROJECT_COLORS.length] + (i === assessmentRows.length - 1 ? '33' : '14'),
-                borderWidth: i === assessmentRows.length - 1 ? 3 : 2, pointRadius: 3,
-                pointBackgroundColor: PROJECT_COLORS[i % PROJECT_COLORS.length]
+                borderColor: scColor(i),
+                backgroundColor: scColor(i) + (scIsLive(i) ? '33' : '10'),
+                borderWidth: scIsLive(i) ? 3 : 1.5, pointRadius: scIsLive(i) ? 3 : 2,
+                pointBackgroundColor: scColor(i)
             }))
         },
         options: {
@@ -151,7 +156,7 @@ function buildProjectSelector() {
     sel.innerHTML = '';
     assessmentRows.forEach((row, i) => {
         const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'building-btn'; btn.dataset.project = String(i);
+        btn.type = 'button'; btn.className = 'building-btn' + (scIsLive(i) ? '' : ' proj-example'); btn.dataset.project = String(i);
         btn.onclick = () => selectProject(i);
         btn.innerHTML = escapeHtml(row.project_name) + '<small>' + escapeHtml(row.location || '') + '</small>';
         sel.appendChild(btn);
@@ -161,7 +166,15 @@ function buildProjectSelector() {
 function selectProject(index) {
     selectedIndex = index;
     const row = assessmentRows[index];
-    document.querySelectorAll('#projectSelector .building-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+    const live = scIsLive(index);
+    document.querySelectorAll('#projectSelector .building-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+        b.classList.toggle('proj-example', !scIsLive(i));
+    });
+    // grey + flag the scorecard when an example (non-Waiatarua) project is shown
+    ['scorecardView', 'detailView'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('sl-is-example', !live); });
+    const ban = document.getElementById('scoringExampleBanner');
+    if (ban) ban.innerHTML = (!live && window.slExampleBannerHTML) ? window.slExampleBannerHTML() : '';
     document.getElementById('scorecardTitle').textContent = row.project_name + ' — ' + (row.location || '');
     const when = new Date(row.created_at).toLocaleDateString('en-NZ', { year: 'numeric', month: 'long', day: 'numeric' });
     const a = answersOf(row);

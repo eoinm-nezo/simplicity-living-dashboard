@@ -25,6 +25,18 @@
       buildings: [
         { id: '1', name: 'Lake Road', file: 'assets/models/lakeroad.json' }
       ]
+    },
+    // Building A, five structural methodologies (Embodied Carbon → Structural Comparison).
+    // Order matches STRUCT_METHODS in structural-compare.js.
+    structural: {
+      label: 'Structural comparison',
+      buildings: [
+        { id: 'StackCell', name: 'StackCell', file: 'assets/models/struct-stackcell.json' },
+        { id: 'In-situ', name: 'In-situ concrete', file: 'assets/models/struct-insitu.json' },
+        { id: 'Precast', name: 'Precast', file: 'assets/models/struct-precast.json' },
+        { id: 'Steel', name: 'Structural steel', file: 'assets/models/struct-steel.json' },
+        { id: 'CLT', name: 'CLT', file: 'assets/models/struct-clt.json' }
+      ]
     }
   };
 
@@ -33,10 +45,58 @@
   var current = { project: null, building: 0 };
   var orbit = { az: -0.9, el: 0.42, dist: 100, target: null, dragging: false, lx: 0, ly: 0 };
 
-  // Distinct-but-harmonious colour per space index (golden-angle hue walk)
+  // Distinct-but-harmonious colour per space index (golden-angle hue walk).
+  // Used for the energy models, where every thermal zone wants its own hue.
   function spaceColour(i) {
     var h = (i * 137.508) % 360;
     return new THREE.Color('hsl(' + Math.round(h) + ', 55%, 62%)');
+  }
+
+  // Structural comparison: colour by construction material so the model reads
+  // the way it does in SketchUp. Base palette is the concrete family (used by
+  // StackCell / in-situ / precast); CLT and steel get material overrides for
+  // the elements that actually change material.
+  var EL_PAL = {
+    Foundation: 0x5f6368,  // dark concrete
+    Wall: 0xb4b9bf,        // concrete grey
+    Floor: 0xced2d7,       // light concrete slab
+    Roof: 0x868d93,        // mid grey
+    Steel: 0x4a7a9b,       // structural steel (blue-grey)
+    Other: 0xa7a29a        // misc / neutral
+  };
+  var EL_PAL_CLT = { Wall: 0xcaa15f, Floor: 0xddb87a, Roof: 0xb37d3c };  // timber tones
+  var EL_PAL_STEEL = { Wall: 0x8fa6b6, Steel: 0x3f6d8c };                 // steel frame + cladding
+
+  function elementColour(name, modelId) {
+    var hex = (EL_PAL[name] != null) ? EL_PAL[name] : 0x9aa0a6;
+    if (modelId === 'CLT' && EL_PAL_CLT[name] != null) hex = EL_PAL_CLT[name];
+    if (modelId === 'Steel' && EL_PAL_STEEL[name] != null) hex = EL_PAL_STEEL[name];
+    return new THREE.Color(hex);
+  }
+
+  // Grouped element list (no fine-grained sub-categories) + display labels.
+  var EL_ORDER = ['Foundation', 'Wall', 'Floor', 'Roof', 'Steel', 'Other'];
+  var EL_LABEL = {
+    Foundation: 'Foundation', Wall: 'Structural walls', Floor: 'Upper floors',
+    Roof: 'Roof', Steel: 'Structural steel', Other: 'Other / misc'
+  };
+  var currentElement = null;   // selected element group key, or null = show all
+
+  // Real SketchUp material colour (RGB 0-255) -> THREE.Color.
+  function colorFromRGB(c) {
+    return new THREE.Color((c[0] || 0) / 255, (c[1] || 0) / 255, (c[2] || 0) / 255);
+  }
+
+  // Map a SketchUp material name to one clean structural element group.
+  // Order matters (roof trusses carry "steel"; wall panels carry "panel"; etc.).
+  function elementOf(name) {
+    var n = (name || '').toLowerCase();
+    if (/found|footing|\bpile|strip footing/.test(n)) return 'Foundation';
+    if (/roof|membrane|cl5\/|170-200/.test(n)) return 'Roof';
+    if (/comflor|floor|slab|cl3\/|acoustic floor|precast slab|topping|25mpa/.test(n)) return 'Floor';
+    if (/150uc|200ub|250ub|\buc\b|\bub\b|\bshs\b|\brhs\b|\bchs\b|equal angle|flat bar|^steel\d*$|purlin|girt/.test(n)) return 'Steel';
+    if (/wall|stackcell|clt|panel|timber|\bframe|framing|stud|gib|fyreline|intertenan|frr|190/.test(n)) return 'Wall';
+    return 'Other';
   }
 
   // Newell normal, so we can pick a projection plane for triangulation
@@ -185,54 +245,90 @@
     return earClip(pts);
   }
 
-  function buildMesh(model) {
+  function addPolyTo(v, posArr, lineArr) {
+    var idx = triangulate(v);
+    for (var t = 0; t < idx.length; t++) {
+      var k = idx[t] * 3;
+      posArr.push(v[k], v[k + 1], v[k + 2]);
+    }
+    var n = v.length / 3;
+    for (var i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      lineArr.push(v[i * 3], v[i * 3 + 1], v[i * 3 + 2],
+                   v[j * 3], v[j * 3 + 1], v[j * 3 + 2]);
+    }
+  }
+
+  // Build one mesh (+ its edges) per element GROUP, so a group can be
+  // highlighted while the rest fade to a ghost. Structural models carry a real
+  // materials table: each face is coloured by its true SketchUp colour and
+  // grouped by material -> element. Energy models keep the per-zone hue walk.
+  function buildMesh(model, modelId, structural) {
     var group = new THREE.Group();
+    group.userData.groups = {};          // key -> { mesh, lines, swatch }
+    var hasMats = !!(structural && model.materials && model.materials.length);
 
-    var pos = [], col = [], linePos = [];
-    var glassPos = [], glassLine = [];
-
-    function addPolygon(v, colour, target, lines) {
-      var idx = triangulate(v);
+    var buckets = {};
+    model.surfaces.forEach(function (s) {
+      var key, colour;
+      if (hasMats) {
+        var mat = model.materials[s.m] || { n: '', c: [150, 150, 150] };
+        key = elementOf(mat.n);
+        colour = colorFromRGB(mat.c);
+      } else if (structural) {
+        key = (model.spaces[s.s] || {}).n || 'Other';
+        colour = elementColour(key, modelId);
+      } else {
+        key = String(s.s);
+        colour = spaceColour(s.s);
+      }
+      var b = buckets[key] || (buckets[key] = { pos: [], col: [], line: [], sample: colour, matCount: {} });
+      var idx = triangulate(s.v);
       for (var t = 0; t < idx.length; t++) {
         var k = idx[t] * 3;
-        target.push(v[k], v[k + 1], v[k + 2]);
-        if (col && target === pos) col.push(colour.r, colour.g, colour.b);
+        b.pos.push(s.v[k], s.v[k + 1], s.v[k + 2]);
+        b.col.push(colour.r, colour.g, colour.b);
       }
-      var n = v.length / 3;
+      var n = s.v.length / 3;
       for (var i = 0; i < n; i++) {
         var j = (i + 1) % n;
-        lines.push(v[i * 3], v[i * 3 + 1], v[i * 3 + 2],
-                   v[j * 3], v[j * 3 + 1], v[j * 3 + 2]);
+        b.line.push(s.v[i * 3], s.v[i * 3 + 1], s.v[i * 3 + 2], s.v[j * 3], s.v[j * 3 + 1], s.v[j * 3 + 2]);
       }
-    }
-
-    var colours = model.spaces.map(function (_, i) { return spaceColour(i); });
-
-    model.surfaces.forEach(function (s) {
-      addPolygon(s.v, colours[s.s] || colours[0], pos, linePos);
-    });
-    (model.subs || []).forEach(function (s) {
-      addPolygon(s.v, colours[s.s] || colours[0], glassPos, glassLine);
+      if (hasMats) b.matCount[s.m] = (b.matCount[s.m] || 0) + 1;
     });
 
-    // Opaque surfaces, coloured by space
-    var g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.computeVertexNormals();
-    group.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({
-      vertexColors: true, side: THREE.DoubleSide,
-      transparent: true, opacity: 0.9
-    })));
+    Object.keys(buckets).forEach(function (key) {
+      var b = buckets[key];
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+      g.computeVertexNormals();
+      var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({
+        vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.9
+      }));
 
-    // Edges
-    var lg = new THREE.BufferGeometry();
-    lg.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
-    group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
-      color: 0x2a3238, transparent: true, opacity: 0.28
-    })));
+      var lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(b.line, 3));
+      var lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
+        color: 0x2a3238, transparent: true, opacity: 0.22
+      }));
 
-    // Glazing sits proud of the wall so it reads clearly
+      group.add(mesh);
+      group.add(lines);
+
+      // Swatch = the group's dominant material colour (structural), else its hue.
+      var swatch = b.sample;
+      if (hasMats) {
+        var best = -1, bk = null;
+        Object.keys(b.matCount).forEach(function (mi) { if (b.matCount[mi] > best) { best = b.matCount[mi]; bk = mi; } });
+        if (bk != null) swatch = colorFromRGB(model.materials[bk].c);
+      }
+      group.userData.groups[key] = { mesh: mesh, lines: lines, swatch: swatch };
+    });
+
+    // Glazing (energy models) sits proud of the wall so it reads clearly
+    var glassPos = [], glassLine = [];
+    (model.subs || []).forEach(function (s) { addPolyTo(s.v, glassPos, glassLine); });
     if (glassPos.length) {
       var gg = new THREE.BufferGeometry();
       gg.setAttribute('position', new THREE.Float32BufferAttribute(glassPos, 3));
@@ -249,6 +345,60 @@
     }
 
     return group;
+  }
+
+  // Highlight one element group (dim the rest to a faint ghost), or null for all.
+  function selectElement(key) {
+    currentElement = key;
+    if (!root || !root.userData.groups) return;
+    var groups = root.userData.groups;
+    Object.keys(groups).forEach(function (k) {
+      var e = groups[k];
+      var on = (key === null) || (k === key);
+      e.mesh.material.opacity = on ? (key === null ? 0.9 : 1.0) : 0.05;
+      e.mesh.material.depthWrite = on;
+      e.mesh.renderOrder = on ? 2 : 0;
+      e.lines.material.opacity = on ? (key === null ? 0.22 : 0.45) : 0.03;
+      e.lines.renderOrder = on ? 2 : 0;
+    });
+    render();
+  }
+
+  // Right-side element selector, rebuilt per model from the groups actually
+  // present, with each group's real dominant material colour as its swatch.
+  function buildElementSelector(model, modelId) {
+    var host = document.getElementById('mv-elements');
+    if (!host) return;
+    if (current.project !== 'structural' || !root || !root.userData.groups) {
+      host.style.display = 'none'; host.innerHTML = ''; return;
+    }
+    var groups = root.userData.groups;
+    var present = EL_ORDER.filter(function (c) { return groups[c]; });
+
+    var html = '<div class="mv-el-title">Element</div>' +
+      '<button type="button" class="mv-el-btn mv-el-all active" data-el="all" ' +
+      'onclick="SimplicityModelViewer.element(\'all\')">All elements</button>';
+    present.forEach(function (c) {
+      var hex = '#' + groups[c].swatch.getHexString();
+      html += '<button type="button" class="mv-el-btn" data-el="' + c + '" ' +
+        'onclick="SimplicityModelViewer.element(\'' + c + '\')">' +
+        '<span class="mv-el-sw" style="background:' + hex + '"></span>' +
+        (EL_LABEL[c] || c) + '</button>';
+    });
+    host.innerHTML = html;
+    host.style.display = '';
+  }
+
+  function elementApi(which) {
+    // Clicking the active element again clears back to "all".
+    if (which !== 'all' && currentElement !== null && which === currentElement) which = 'all';
+    selectElement(which === 'all' ? null : which);
+    var host = document.getElementById('mv-elements');
+    if (host) {
+      host.querySelectorAll('.mv-el-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-el') === String(which));
+      });
+    }
   }
 
   function frame(model) {
@@ -293,11 +443,14 @@
   function showModel(model, building) {
     try {
       if (root) { scene.remove(root); }
-      root = buildMesh(model);
+      var structural = current.project === 'structural';
+      root = buildMesh(model, building.id, structural);
       scene.add(root);
       frame(model);
       applyCamera();
       setStatus(model, building);
+      buildElementSelector(model, building.id);
+      selectElement(null);
       render();
     } catch (err) {
       console.error('Model viewer failed to build geometry:', err);
@@ -436,7 +589,8 @@
       });
     });
 
-    load('waiatarua', 0);
+    var initial = host.getAttribute('data-mv-initial') || 'waiatarua';
+    load(initial, 0);
   }
 
   if (document.readyState === 'loading') {
@@ -445,5 +599,5 @@
     init();
   }
 
-  window.SimplicityModelViewer = { load: load, resize: resize };
+  window.SimplicityModelViewer = { load: load, resize: resize, element: elementApi };
 })();

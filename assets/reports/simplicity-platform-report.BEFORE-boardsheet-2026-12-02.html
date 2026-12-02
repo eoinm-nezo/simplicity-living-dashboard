@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Simplicity Performance Platform: A Nezo Report</title>
+<style>
+    :root {
+        --orange: #ff6600;
+        --orange-dark: #cc5200;
+        --ink: #2b2b2b;
+        --muted: #6c6c6c;
+        --faint: #9a9a9a;
+        --line: #e6e6e6;
+        --paper: #ffffff;
+        --green: #2e7d32;
+        --green-bg: #f1f8f2;
+        --red: #c62828;
+        --red-bg: #fdf3f3;
+    }
+    * {
+        margin: 0; padding: 0; box-sizing: border-box;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    html { background: #5c5c5c; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--ink);
+        line-height: 1.65;
+        font-size: 11pt;
+    }
+
+    /* ── Screen: stack A4 pages on a grey desk ─────────────────────────── */
+    .page {
+        background: var(--paper);
+        width: 210mm;
+        min-height: 297mm;
+        margin: 14px auto;
+        padding: 22mm 20mm;
+        box-shadow: 0 4px 22px rgba(0,0,0,0.35);
+        position: relative;
+    }
+
+    /* Floating helper bar (screen only) */
+    .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--ink);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 10px 18px;
+        font-size: 10pt;
+    }
+    .toolbar span { opacity: .8; }
+    .toolbar .dl-btn {
+        background: var(--orange);
+        color: #fff;
+        border: none;
+        padding: 9px 20px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 10pt;
+        cursor: pointer;
+        font-family: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        display: inline-block;
+    }
+    .toolbar .dl-btn:hover { background: var(--orange-dark); }
+
+    /* ── Typography ────────────────────────────────────────────────────── */
+    h1, h2, h3, h4 { line-height: 1.25; color: var(--ink); }
+    h2 {
+        font-size: 19pt;
+        margin-bottom: .5rem;
+        font-weight: 800;
+        letter-spacing: -.01em;
+    }
+    h3 { font-size: 12.5pt; margin: 1.4rem 0 .5rem; color: var(--orange-dark); }
+    h4 { font-size: 11pt; margin: 1rem 0 .3rem; }
+    p  { margin-bottom: .7rem; }
+    p.lead { font-size: 12pt; color: #444; }
+    strong { color: #1f1f1f; }
+    a { color: var(--orange-dark); }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: .18em;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: var(--orange);
+    }
+    .sec-no {
+        display: inline-block;
+        background: var(--orange);
+        color: #fff;
+        font-size: 9pt;
+        font-weight: 800;
+        border-radius: 5px;
+        padding: 2px 9px;
+        margin-bottom: .6rem;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 9pt; }
+    .center { text-align: center; }
+
+    /* ── Cover ─────────────────────────────────────────────────────────── */
+    .cover { padding: 0; overflow: hidden; }
+    .cover-band {
+        background: linear-gradient(135deg, #ff7a1a 0%, var(--orange) 45%, var(--orange-dark) 100%);
+        color: #fff;
+        padding: 30mm 20mm 22mm;
+    }
+    .cover-logo { height: 30px; margin-bottom: 26mm; filter: brightness(0) invert(1); }
+    .cover-band .eyebrow { color: rgba(255,255,255,.85); }
+    .cover h1 {
+        font-size: 33pt;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        margin: .4rem 0 .8rem;
+        line-height: 1.1;
+    }
+    .cover-sub { font-size: 13pt; max-width: 150mm; opacity: .95; }
+    .cover-body { padding: 16mm 20mm; }
+
+    .cover-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10mm;
+        margin: 4mm 0 14mm;
+    }
+    .cstat .n { font-size: 30pt; font-weight: 800; color: var(--orange); line-height: 1; }
+    .cstat .l { font-size: 9.5pt; color: var(--muted); margin-top: 4px; }
+
+    .cover-meta {
+        border-top: 2px solid var(--line);
+        padding-top: 7mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-size: 9.5pt;
+        color: var(--muted);
+    }
+    .cover-meta .by { font-size: 10pt; }
+    .cover-meta strong { color: var(--ink); }
+
+    /* ── Components ────────────────────────────────────────────────────── */
+    .pullquote {
+        border-left: 4px solid var(--orange);
+        background: #fff8f2;
+        padding: 1rem 1.3rem;
+        margin: 1.1rem 0;
+        font-size: 11.5pt;
+        color: #444;
+    }
+    .callout {
+        background: var(--green-bg);
+        border: 1px solid #d6ead8;
+        border-left: 4px solid var(--green);
+        border-radius: 7px;
+        padding: 1rem 1.2rem;
+        margin: 1.1rem 0;
+    }
+    .callout h4 { margin-top: 0; color: var(--green); }
+    .note {
+        background: #f7f7f7;
+        border-radius: 7px;
+        padding: 1rem 1.2rem;
+        margin: 1.1rem 0;
+        font-size: 10pt;
+        color: var(--muted);
+    }
+
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4mm;
+        margin: 1rem 0 .4rem;
+    }
+    .stat {
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--orange);
+        border-radius: 7px;
+        padding: .8rem .9rem;
+        background: #fff;
+    }
+    .stat .n { font-size: 17pt; font-weight: 800; color: var(--ink); line-height: 1; }
+    .stat .l { font-size: 8.5pt; color: var(--muted); margin-top: 5px; }
+
+    table.data {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10pt;
+        margin: 1rem 0;
+    }
+    table.data th, table.data td {
+        padding: .5rem .7rem;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+    }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th {
+        background: #f5f5f5;
+        font-size: 8pt;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--muted);
+        font-weight: 700;
+    }
+    table.data .bench { color: var(--faint); }
+    table.data .better { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    table.data tfoot td {
+        font-weight: 800;
+        border-top: 2px solid #ccc;
+        background: #fafafa;
+    }
+    .pill {
+        display: inline-block;
+        background: #e8f5e9;
+        color: var(--green);
+        border-radius: 10px;
+        padding: 1px 7px;
+        font-size: 8pt;
+        font-weight: 700;
+    }
+
+    /* CSS bar chart */
+    .bars { margin: 1rem 0; }
+    .bar-row { display: grid; grid-template-columns: 42mm 1fr 22mm; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 9.5pt; }
+    .bar-row .lab { color: #444; }
+    .bar-track { display: block; background: #f0f0f0; border-radius: 4px; height: 16px; overflow: hidden; }
+    .bar-fill { display: block; height: 100%; border-radius: 4px; }
+    .bar-row .val { text-align: right; font-weight: 700; font-size: 9pt; }
+    .bar-bench .bar-fill { background: #c9c9c9; }
+    .bar-simp  .bar-fill { background: var(--orange); }
+
+    ul.tick { list-style: none; margin: .5rem 0 1rem; }
+    ul.tick li { padding-left: 1.4rem; position: relative; margin-bottom: .4rem; }
+    ul.tick li::before {
+        content: "→";
+        position: absolute; left: 0;
+        color: var(--orange); font-weight: 800;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+
+    .footer-mark {
+        position: absolute;
+        bottom: 12mm; left: 20mm; right: 20mm;
+        border-top: 1px solid var(--line);
+        padding-top: 4px;
+        font-size: 8pt;
+        color: var(--faint);
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .toc { margin-top: 1rem; }
+    .toc-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: .55rem 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: 11pt;
+    }
+    .toc-item .t { font-weight: 600; }
+    .toc-item .n { color: var(--orange); font-weight: 800; }
+
+    .waste-bands { margin: 1rem 0; }
+    .wband { display: grid; grid-template-columns: 26mm 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .wband .chip { font-weight: 800; font-size: 9pt; padding: 3px 8px; border-radius: 5px; color: #fff; text-align: center; }
+    .wband .d { font-size: 9.5pt; color: #444; }
+
+    /* ── Appendix ──────────────────────────────────────────────────────── */
+    .appendix-divider {
+        background: linear-gradient(135deg, #2c2c2c 0%, #171717 100%);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .appendix-divider .eyebrow { color: var(--orange); }
+    .appendix-divider h1 { color: #fff; font-size: 30pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: .3rem 0 1rem; }
+    .appendix-divider p { color: rgba(255,255,255,.82); }
+    .appendix-divider .lead { color: #fff; font-size: 12.5pt; }
+    .appendix-divider strong { color: #fff; }
+    .appendix-divider .ad-list { list-style: none; margin: 1.2rem 0 0; }
+    .appendix-divider .ad-list li { padding-left: 1.6rem; position: relative; margin-bottom: .55rem; color: rgba(255,255,255,.9); }
+    .appendix-divider .ad-list li::before { content: "\2192"; position: absolute; left: 0; color: var(--orange); font-weight: 800; }
+
+    .app-tag {
+        display: inline-block;
+        background: var(--orange);
+        color: #fff;
+        font-weight: 800;
+        font-size: 8.5pt;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        border-radius: 5px;
+        padding: 3px 10px;
+        margin-bottom: .6rem;
+    }
+    .fig { margin: 1rem 0 1.2rem; }
+    .fig img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
+    .fig figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+    .fig figcaption strong { color: #444; }
+    .fig-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+    .fig-2 .fig { margin: .3rem 0; }
+    .fig-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; align-items: end; }
+    .fig-3 .fig { margin: .3rem 0; }
+    .fig-3 .fig img { background: #fff; }
+    .mini-stat { display: grid; grid-template-columns: repeat(3,1fr); gap: 4mm; margin: 1rem 0; }
+    .mini-stat .ms { border-left: 3px solid var(--orange); padding: .1rem 0 .1rem .7rem; }
+    .mini-stat .ms .n { font-size: 15pt; font-weight: 800; color: var(--ink); line-height: 1.05; }
+    .mini-stat .ms .l { font-size: 8pt; color: var(--muted); }
+
+    /* Scoring module colour tiles (mirrors the website's seven tiles) */
+    .mod-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 10px; margin: 1rem 0 1.1rem; }
+    .mod-tile { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; background: #fff; }
+    .mod-tile .dot { width: 10px; height: 30px; border-radius: 4px; flex: none; }
+    .mod-tile .mt-body { min-width: 0; }
+    .mod-tile .mt-name { font-weight: 800; font-size: 10pt; color: #2b2b2b; line-height: 1.15; }
+    .mod-tile .mt-sub { font-size: 8pt; color: var(--muted); }
+    .mod-tile .mt-max { margin-left: auto; font-size: 8pt; font-weight: 800; color: var(--faint); white-space: nowrap; }
+
+    /* ── Print ─────────────────────────────────────────────────────────── */
+    @page { size: A4; margin: 12mm; }
+    @media print {
+        html, body { background: #fff; }
+        .toolbar { display: none; }
+        /* Flow the document continuously so pages fill naturally — no forced
+           per-section breaks (those left half-blank sheets whenever a section
+           ran slightly over one page). */
+        .page {
+            width: auto;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+            overflow: visible;
+        }
+        .footer-mark { display: none; }         /* screen-only desk element */
+        .cover { page-break-after: always; }    /* cover keeps its own sheet */
+
+        /* Cover sized for a 297mm screen page; tighten so it fits one printed sheet */
+        .cover-band { padding: 17mm 16mm 13mm; }
+        .cover-logo { margin-bottom: 13mm; }
+        .cover h1 { font-size: 29pt; }
+        .cover-body { padding: 9mm 16mm 0; }
+        .cover-stats { gap: 8mm; margin: 3mm 0 7mm; }
+        .cstat .n { font-size: 25pt; white-space: nowrap; }
+
+        /* keep whole components from splitting across sheets */
+        .callout, .pullquote, .stat-row, .cover-stats, table.data,
+        .bars, .bar-row, .wband, .toc-item, .two-col,
+        .fig, .mini-stat, .lifecycle, .end-use-card { page-break-inside: avoid; break-inside: avoid; }
+        h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+
+        /* appendix divider takes its own fresh sheet, filled edge to edge */
+        .appendix-divider { page-break-before: always; page-break-after: always; min-height: 270mm; padding: 18mm 16mm; }
+        /* every lettered appendix starts on its own fresh page */
+        .appendix-start { page-break-before: always; }
+    }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+    <span>Simplicity Performance Platform: descriptive report &amp; guide.</span>
+    <a class="dl-btn" href="simplicity-platform-report.pdf" download="Simplicity Performance Platform.pdf">&#8595;&nbsp; Download PDF</a>
+</div>
+
+<!-- ════════════════════════ COVER ════════════════════════ -->
+<section class="page cover">
+    <div class="cover-band">
+        <img class="cover-logo" src="../images/simplicity-logo.svg" alt="Simplicity Living">
+        <div class="eyebrow">Building Performance Platform</div>
+        <h1>Building Better,<br>Proven by Data.</h1>
+        <p class="cover-sub">How Simplicity Living measures the whole-of-life carbon, energy, productivity and durability of its build-to-rent communities, and why a concrete-led methodology stands on par with, or ahead of, the industry benchmark.</p>
+    </div>
+    <div class="cover-body">
+        <div class="eyebrow" style="color:var(--muted)">The headline finding</div>
+        <div class="cover-stats">
+            <div class="cstat">
+                <div class="n">&minus;19&ndash;37%</div>
+                <div class="l">Lower whole-of-life carbon than the code-minimum benchmark, across all four projects</div>
+            </div>
+            <div class="cstat">
+                <div class="n">4</div>
+                <div class="l">Auckland communities modelled end-to-end, from A1 manufacturing to 50-year operation</div>
+            </div>
+            <div class="cstat">
+                <div class="n">7</div>
+                <div class="l">Integrated tools spanning embodied carbon, energy, logistics, waste, maintenance &amp; scoring</div>
+            </div>
+        </div>
+        <div class="cover-meta">
+            <div class="by">Platform &amp; analysis by <strong>Nezo</strong><br>for <strong>Simplicity Living</strong></div>
+            <div>Descriptive report, user guide &amp; methodology overview<br>simplicityliving.nezo-app.com</div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════ CONTENTS + INTRO ════════════════════════ -->
+<section class="page">
+    <div class="eyebrow">Contents</div>
+    <h2>What's inside</h2>
+    <div class="toc">
+        <div class="toc-item"><span class="t">Introduction: the counter-intuitive case for concrete</span><span class="n">01</span></div>
+        <div class="toc-item"><span class="t">What the platform is</span><span class="n">02</span></div>
+        <div class="toc-item"><span class="t">Embodied Carbon &amp; full life-cycle assessment</span><span class="n">03</span></div>
+        <div class="toc-item"><span class="t">Energy &amp; operational emissions</span><span class="n">04</span></div>
+        <div class="toc-item"><span class="t">Construction logistics (A4&ndash;A5) &amp; productivity</span><span class="n">05</span></div>
+        <div class="toc-item"><span class="t">Construction waste</span><span class="n">06</span></div>
+        <div class="toc-item"><span class="t">Maintenance &amp; durability</span><span class="n">07</span></div>
+        <div class="toc-item"><span class="t">The Simplicity Benchmark</span><span class="n">08</span></div>
+        <div class="toc-item"><span class="t">Conclusion &amp; what comes next</span><span class="n">09</span></div>
+        <div class="toc-item"><span class="t">Appendix: how the evidence was built</span><span class="n">A</span></div>
+    </div>
+
+    <div style="margin-top:2rem;">
+        <span class="sec-no">01</span>
+        <h2>The counter-intuitive case for concrete</h2>
+        <p class="lead">Simplicity Living builds with a lot of concrete. On the surface, if you only ever look at the carbon locked into the materials at the factory gate, that looks like a problem.</p>
+        <p>This report explains why that surface reading is incomplete, and how the platform Nezo has built for Simplicity tells the whole story. Carbon emitted during manufacturing (life-cycle stages <strong>A1&ndash;A3</strong>) is only the first chapter. A building is delivered to site (<strong>A4&ndash;A5</strong>), lived in and maintained for decades (<strong>B&ndash;C</strong>), and consumes energy every single day it stands (its <strong>operational</strong> emissions). Judge a methodology on the factory gate alone and you miss where most of the carbon, and most of the opportunity, actually sits.</p>
+
+        <div class="pullquote">
+            When the full 50-year picture is modelled, Simplicity's concrete-led methodology lands <strong>on par with, or better than,</strong> the industry-norm benchmark, between <strong>19% and 37% lower</strong> in total life-cycle carbon across the four projects.
+        </div>
+
+        <p>The argument runs in four moves, and the rest of this document backs each one with the tools and the numbers behind it:</p>
+        <ul class="tick">
+            <li><strong>Yes, A1&ndash;A3 is material-heavy</strong>, we measure it honestly with Nezo and benchmark it against both industry norms and emerging methods like CLT.</li>
+            <li><strong>A4&ndash;A5 is lower than you'd expect</strong>, the same methodology that adds material is far quicker to assemble on site, and that productivity claws a meaningful percentage of carbon back.</li>
+            <li><strong>B&ndash;C is lower because the materials last</strong>, durable choices like brick over timber cladding mean fewer replacements over the building's life.</li>
+            <li><strong>Operational emissions, the biggest slice of all, are where the long-run savings sit</strong>, so we measure them in detail: how the services (heating and hot water) and the design (window size, orientation and specification) drive each apartment's energy, and we quantify the real, and previously unmeasured, contribution of the building's heavy thermal mass.</li>
+        </ul>
+        <p>Add those together and the embodied "premium" is substantially offset, and on a whole-of-life view the balance tips in Simplicity's favour. The platform's job is to make that case transparent, reproducible, and easy to interrogate.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 02 — WHAT IT IS ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">02</span>
+    <h2>What the platform is</h2>
+    <p class="lead">A single, public-facing dashboard that brings every dimension of building performance into one place, backed by real data from four live Simplicity projects.</p>
+    <p>Rather than a one-off study, the platform is a living set of connected tools. Each addresses a different stage of a building's life, and each compares a Simplicity project not just against its own predecessors but against an independent benchmark. The four communities tracked are:</p>
+
+    <table class="data">
+        <thead>
+            <tr><th>Project</th><th>Location</th><th>Homes</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Reiputa</strong></td><td>Mt Wellington</td><td>297</td><td>Completed, NZ's largest build-to-rent</td></tr>
+            <tr><td><strong>Waiatarua</strong></td><td>Remuera</td><td>330</td><td>Under construction</td></tr>
+            <tr><td><strong>Lake Road</strong></td><td>Northcote</td><td>93</td><td>Planned</td></tr>
+            <tr><td><strong>Morningside Drive</strong></td><td>Morningside</td><td>264</td><td>Under construction</td></tr>
+        </tbody>
+    </table>
+
+    <h3>The seven tools</h3>
+    <div class="two-col">
+        <div>
+            <h4>Embodied Carbon &amp; LCA</h4>
+            <p class="small muted">Material carbon (A1&ndash;A3) and full life-cycle assessment via Nezo, aligned to Green Star, benchmarked against industry norms and CLT.</p>
+            <h4>Energy Modelling</h4>
+            <p class="small muted">Whole-building simulation on EnergyPlus, measuring where each apartment's energy is actually used, and how design and services drive it.</p>
+            <h4>A4&ndash;A5 Carbon Productivity Calculator</h4>
+            <p class="small muted">A free, interactive tool modelling how on-site productivity offsets construction-stage carbon, fronted by a plain-language visual story of how materials reach site.</p>
+            <h4>Waste Benchmarking</h4>
+            <p class="small muted">A distinctive "waste depth" visual that makes resource efficiency tangible.</p>
+        </div>
+        <div>
+            <h4>Maintenance &amp; Life-Cycle Cost</h4>
+            <p class="small muted">Total cost of ownership across methodologies over 20&ndash;50 years, driven by material durability.</p>
+            <h4>Scoring System</h4>
+            <p class="small muted">A benchmark scoring system built for a developer repeating similar projects, scoring seven outcomes to drive continual improvement from one build to the next.</p>
+            <h4>Getting Around &mdash; Sustainable Transport</h4>
+            <p class="small muted">An interactive route finder on a real Auckland map, showing walking, driving and public-transport times from each community to the places residents use every day.</p>
+            <div class="note small" style="margin-top:1.2rem;">
+                Every figure on the dashboard is editable through a managed data layer, so results update as live project data is confirmed.
+            </div>
+        </div>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 03 — EMBODIED CARBON / LCA ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">03</span>
+    <h2>Embodied carbon &amp; full life-cycle assessment</h2>
+    <p class="lead">We measure the material carbon honestly, then go further than most, setting our own comparative benchmark against the methodologies we're being judged against.</p>
+
+    <p>Embodied carbon in stages <strong>A1&ndash;A3</strong> (raw material supply, transport to factory, and manufacturing) is calculated in <strong>Nezo</strong> from project quantities and EPD-based emission factors. The same models feed a full <strong>life-cycle assessment aligned to Green Star</strong>, extending through construction, the in-use phase and end-of-life.</p>
+
+    <h3>Not just our own trend: a true benchmark</h3>
+    <p>What makes the approach unusual is the comparison set. Alongside the four real projects, Nezo models <strong>hypothetical alternative buildings</strong> on the same footprint: a code-minimum, industry-norm methodology that establishes the benchmark, and an emerging-method comparison such as <strong>CLT (cross-laminated timber)</strong>. This lets Simplicity ask the honest question,"compared to how the rest of the industry would build this, where do we land?", rather than only measuring improvement against itself.</p>
+
+    <h4>Material carbon, A1&ndash;A3 (kgCO&#8322;e/m&#178; GFA)</h4>
+    <div class="bars">
+        <div class="bar-row bar-bench"><span class="lab">Industry benchmark</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="val">450</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Reiputa</span><span class="bar-track"><span class="bar-fill" style="width:84%"></span></span><span class="val">380</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Waiatarua</span><span class="bar-track"><span class="bar-fill" style="width:78%"></span></span><span class="val">350</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Lake Road</span><span class="bar-track"><span class="bar-fill" style="width:71%"></span></span><span class="val">320</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Morningside Dr</span><span class="bar-track"><span class="bar-fill" style="width:64%"></span></span><span class="val">290</span></div>
+    </div>
+
+    <div class="callout">
+        <h4>Finding</h4>
+        <p style="margin:0;">Even on the material-only measure where a concrete methodology is expected to struggle, each successive Simplicity project comes in below the industry benchmark, and the trend is steadily downward as the designs, and in particular the concrete mixes, are refined from one project to the next.</p>
+    </div>
+
+    <p class="small muted">A1&ndash;A3 figures are derived from EPD-based Nezo models. Full B&ndash;C and operational stages are combined into the whole-of-life view in the Conclusion. All values are per square metre of gross floor area.</p>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 04 — ENERGY ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">04</span>
+    <h2>Energy &amp; operational emissions</h2>
+    <p class="lead">The largest carbon slice over 50 years isn't in the walls, it's in the electricity used to live in the building. So we measure it in detail first, to understand where that energy really goes before deciding what is worth improving.</p>
+
+    <p>Energy performance is modelled with <strong>Nezo's energy-modelling tools built over EnergyPlus</strong>, the U.S. Department of Energy's whole-building simulation engine. As with carbon, the four projects are simulated alongside the benchmark and alternative methodologies.</p>
+
+    <p>The first job is simply to measure, to see where the energy actually goes. The services often matter as much as the fabric: how water is heated, for instance, is one of the largest and most improvable levers, as are design choices like window size, orientation and glazing specification. Measuring first is what lets Simplicity decide, with evidence, what is worth changing on the next project.</p>
+
+    <h3>A deliberately unusual method: testing the <em>material</em>, not the machine</h3>
+    <p>Alongside that, the modelling is set up to read the materials themselves. Energy modelling is conventionally used to optimise HVAC systems; here, because every project uses the <strong>same heat-pump heating and cooling</strong>, the mechanical system is held constant, so differences between methodologies can be attributed largely to the building fabric. On this view the <strong>thermal mass of concrete</strong> dampens temperature swings, a modest but real, and previously unmeasured, benefit that sits on top of the fabric and services performance rather than carrying the result on its own.</p>
+
+    <div class="stat-row">
+        <div class="stat"><div class="n">150</div><div class="l">Benchmark energy use (kWh/m²/yr)</div></div>
+        <div class="stat"><div class="n">120&rarr;95</div><div class="l">Simplicity range, Reiputa → Morningside</div></div>
+        <div class="stat"><div class="n">60</div><div class="l">Benchmark operational carbon (kgCO₂e/m²/yr)</div></div>
+        <div class="stat"><div class="n">48&rarr;38</div><div class="l">Simplicity operational carbon range</div></div>
+    </div>
+
+    <h4>Modelled energy use intensity (kWh/m&#178;/yr)</h4>
+    <div class="bars">
+        <div class="bar-row bar-bench"><span class="lab">Benchmark</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="val">150</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Reiputa</span><span class="bar-track"><span class="bar-fill" style="width:80%"></span></span><span class="val">120</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Waiatarua</span><span class="bar-track"><span class="bar-fill" style="width:77%"></span></span><span class="val">115</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Lake Road</span><span class="bar-track"><span class="bar-fill" style="width:70%"></span></span><span class="val">105</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Morningside Dr</span><span class="bar-track"><span class="bar-fill" style="width:63%"></span></span><span class="val">95</span></div>
+    </div>
+
+    <p>That energy intensity is converted to <strong>operational carbon</strong> using New Zealand's grid emission factor. Because the grid is comparatively clean, the headline insight is about <em>energy demand</em>: lower demand means lower running cost for residents and lower emissions for every year the building operates, compounding across the full 50-year life.</p>
+
+    <div class="callout">
+        <h4>Finding</h4>
+        <p style="margin:0;">Measuring first shows where the savings really come from. Across the four projects, modelled operational energy runs roughly <strong>20&ndash;37% below benchmark</strong>, driven by the fabric, the services and the design together, with thermal mass adding a modest further gain. Because operation is the biggest slice over 50 years, this is the single largest contributor to the whole-of-life advantage.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 05 — A4-A5 PRODUCTIVITY ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">05</span>
+    <h2>Construction logistics (A4&ndash;A5) &amp; productivity</h2>
+    <p class="lead">The build methodology is carbon-heavy in its materials, but it is fast to assemble. That productivity is a carbon lever, and the calculator that proves it is free and public in Nezo.</p>
+
+    <p>Stages <strong>A4</strong> (transport of materials to site) and <strong>A5</strong> (the construction process itself) are where a methodology's logistics show up in the carbon ledger. Simplicity's approach is honest about the trade-off: a material-intensive system carries an embodied cost, but the <strong>same system is quicker and more efficient to erect on site</strong>. Fewer site weeks, fewer deliveries, less plant running time and less rework all reduce construction-stage emissions, clawing back a meaningful percentage of the embodied premium. It doesn't erase it, but it is a real and measurable offset.</p>
+
+    <h4>Construction logistics carbon, A4&ndash;A5 (kgCO&#8322;e/m&#178; GFA)</h4>
+    <div class="bars">
+        <div class="bar-row bar-bench"><span class="lab">Benchmark</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="val">40</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Reiputa</span><span class="bar-track"><span class="bar-fill" style="width:80%"></span></span><span class="val">32</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Waiatarua</span><span class="bar-track"><span class="bar-fill" style="width:73%"></span></span><span class="val">29</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Lake Road</span><span class="bar-track"><span class="bar-fill" style="width:68%"></span></span><span class="val">27</span></div>
+        <div class="bar-row bar-simp"><span class="lab">Morningside Dr</span><span class="bar-track"><span class="bar-fill" style="width:63%"></span></span><span class="val">25</span></div>
+    </div>
+
+    <h3>Explore the result interactively</h3>
+    <p>The free, public A4&ndash;A5 calculator anyone can pick up now lives in <strong>Nezo</strong>, where any project team can model its own construction-stage carbon, a baseline logistics scenario versus an optimised one, adjusting transport distances, material densities and weekly site activity. The Simplicity platform builds on that engine to give an <strong>interactive way to see and understand Simplicity's own results</strong>: how its A4&ndash;A5 figures were developed, and how they compare against the benchmark and the alternative methodologies.</p>
+    <ul class="tick">
+        <li>Uses New Zealand emission factors and realistic Auckland transport distances.</li>
+        <li>Shows the baseline-versus-optimised gap directly, so the productivity dividend is explicit.</li>
+        <li>The underlying calculator is free and public in Nezo, so the wider industry can run the same trade-off for itself.</li>
+    </ul>
+
+    <div class="callout">
+        <h4>Finding</h4>
+        <p style="margin:0;">Productivity is not a soft benefit. Modelled as logistics carbon, Simplicity's faster on-site assembly delivers an A4&ndash;A5 footprint <strong>20&ndash;38% below benchmark</strong>, partially offsetting the embodied material cost.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 06 — WASTE ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">06</span>
+    <h2>Construction waste</h2>
+    <p class="lead">Simplicity measures waste in a way you can actually picture, how high it would stack if you tipped it across the building's own footprint.</p>
+
+    <p>Conventional waste metrics (tonnes, or cubic metres) are hard to feel. The platform's waste tool takes the total volume of construction waste and <strong>divides it by the ground floor area</strong>, expressing the result as a <strong>depth in millimetres</strong>, the height the waste would reach if spread evenly across the footprint of the building it came from. It is an intuitive, instantly comparable benchmark, and lower is unambiguously better.</p>
+
+    <h4>The benchmark bands</h4>
+    <div class="waste-bands">
+        <div class="wband"><span class="chip" style="background:#2e7d32">&lt; 50 mm</span><span class="d"><strong>Exceptional:</strong> industry-leading waste minimisation</span></div>
+        <div class="wband"><span class="chip" style="background:#7cb342">50&ndash;100 mm</span><span class="d"><strong>Excellent:</strong> effective waste-management practices (Simplicity target)</span></div>
+        <div class="wband"><span class="chip" style="background:#fbc02d;color:#5b4a00">100&ndash;150 mm</span><span class="d">Acceptable, room to improve</span></div>
+        <div class="wband"><span class="chip" style="background:#ef9a3d">150&ndash;250 mm</span><span class="d">Waste-reduction strategies required</span></div>
+        <div class="wband"><span class="chip" style="background:#d84315">250&ndash;400 mm</span><span class="d">Significant waste-management issues</span></div>
+    </div>
+
+    <p>Simplicity's goal is to hold waste below <strong>100&nbsp;mm</strong>, with the best-practice ambition under 50&nbsp;mm. The tool includes a live calculator and a visual fill graphic, so a project team, or a member of the public, can enter their own volume and floor area and immediately see where they sit against the bands.</p>
+
+    <div class="callout">
+        <h4>Why it matters</h4>
+        <p style="margin:0;">Making waste visceral changes behaviour. A target expressed as a depth on your own footprint is far harder to ignore than an abstract tonnage, and it gives every project a shared, honest yardstick to drive reduction against.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 07 — MAINTENANCE ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">07</span>
+    <h2>Maintenance &amp; durability</h2>
+    <p class="lead">This dimension is told in dollars rather than carbon, but it makes the same point: durable materials chosen up front cost far less to own over a building's life.</p>
+
+    <p>The maintenance tool models <strong>total cost of ownership</strong> over 20 to 50 years, not just the initial build, but the cumulative cost of servicing, repairs, component replacement and eventual renewal. The Simplicity philosophy is to <strong>select durable materials and robust construction methods that minimise long-term maintenance</strong> while holding high performance.</p>
+
+    <h3>Brick over timber: the durability argument</h3>
+    <p>The clearest example is cladding. A <strong>brick façade</strong> carries more material up front than a timber alternative, but it is washed rather than repainted, rarely replaced, and resists weathering for decades. Over a 50-year horizon the timber option accrues repeated repaint and replacement cycles that the brick simply avoids. The same logic favours the in-situ concrete structure on the tool's methodology comparison.</p>
+
+    <table class="data">
+        <thead><tr><th>Methodology</th><th>Initial cost</th><th>Maintenance</th><th>Durability</th></tr></thead>
+        <tbody>
+            <tr class="better"><td><strong>In-situ concrete (Simplicity)</strong></td><td>Moderate</td><td>Lowest</td><td>Exceptional</td></tr>
+            <tr><td>Precast</td><td>Moderate</td><td>Low</td><td>High</td></tr>
+            <tr><td>CLT (timber)</td><td>Higher</td><td>Higher</td><td>Good</td></tr>
+        </tbody>
+    </table>
+
+    <h3>How this links back to carbon</h3>
+    <p>Durability is also the story behind the <strong>B&ndash;C life-cycle stage</strong>, the in-use and end-of-life carbon of replacing components over time. Fewer replacement cycles mean lower B&ndash;C carbon, and Simplicity's modelled figures sit well below benchmark (60 kgCO&#8322;e/m&#178; benchmark versus 40 down to 34 across the projects). The cost case and the carbon case are two views of the same robust material choices.</p>
+
+    <div class="callout">
+        <h4>Finding</h4>
+        <p style="margin:0;">Across the modelled comparison, the in-situ concrete methodology delivers the <strong>lowest total cost of ownership</strong> over the building's life, reasonable initial cost, minimal maintenance, and the durability that keeps replacement carbon and spend down.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 08 — SCORING ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">08</span>
+    <h2>The Simplicity Benchmark</h2>
+    <p class="lead">A scoring system of Simplicity's own, built for a developer that repeats a single building type, and designed to drive continual improvement from one project to the next.</p>
+
+    <p>This is a <strong>benchmark, not a certification</strong>, and not a version of an existing whole-sector rating. It is purpose-built around the seven outcomes Simplicity most wants to track, each scored out of 20 and each standing on its own merit, so a strong area can't quietly average out a weak one. Because Simplicity builds broadly the same product again and again, a tailored benchmark can measure exactly what varies between near-identical projects, and raise the bar as each design improves.</p>
+
+    <h3>The seven modules</h3>
+    <div class="mod-tiles">
+        <div class="mod-tile"><span class="dot" style="background:#ff6600"></span><div class="mt-body"><div class="mt-name">Energy to Live</div><div class="mt-sub">energy to run the homes &amp; shared services</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#E0A800"></span><div class="mt-body"><div class="mt-name">Comfort at Home</div><div class="mt-sub">warmth, summer heat, fresh &amp; dry air</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#795548"></span><div class="mt-body"><div class="mt-name">Carbon to Build</div><div class="mt-sub">embodied carbon, upfront &amp; later-life</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#4CAF50"></span><div class="mt-body"><div class="mt-name">Materials that Matter</div><div class="mt-sub">sourcing, finishes, repairability</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#2196F3"></span><div class="mt-body"><div class="mt-name">Water to Live</div><div class="mt-sub">drinking-water demand &amp; leak response</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#009688"></span><div class="mt-body"><div class="mt-name">Waste on Site</div><div class="mt-sub">waste generated, reused &amp; recycled</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#9C27B0"></span><div class="mt-body"><div class="mt-name">Getting Around</div><div class="mt-sub">access to transport &amp; daily needs</div></div><span class="mt-max">/20</span></div>
+    </div>
+
+    <p>A score wheel presents all seven at once, each segment filling from the centre to the score achieved, and a detailed view expands any module to show exactly what it is scored on and why. Every module is <strong>calculated upward from evidence</strong>, point by point, rather than a total handed down and split, and anything not yet assessed is shown as unknown, never scored as zero. The full methodology, and how it sits alongside existing ratings, is set out in its own appendix.</p>
+
+    <div class="callout">
+        <h4>Why it matters</h4>
+        <p style="margin:0;">Scoring each outcome on its own merit keeps the platform credible. It resists the temptation to hide a weak area behind a strong one, and it gives every project a clear, category-by-category map of where to improve next, exactly what a developer refining a repeatable design needs.</p>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ 09 — CONCLUSION ════════════════════════ -->
+<section class="page">
+    <span class="sec-no">09</span>
+    <h2>Conclusion &amp; what comes next</h2>
+    <p class="lead">Assemble the four moves and the case is complete: judged across its whole life, a concrete-led methodology is not a carbon liability. It is a net advantage.</p>
+
+    <p>The introduction promised a counter-intuitive result. Here it is, stage by stage, as a single ledger, total life-cycle carbon per square metre of gross floor area, over 50 years:</p>
+
+    <table class="data">
+        <thead>
+            <tr><th>Life-cycle stage</th><th class="bench">Benchmark</th><th>Reiputa</th><th>Waiatarua</th><th>Lake Rd</th><th>M'side</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Materials (A1&ndash;A3)</td><td class="bench">450</td><td class="better">380</td><td class="better">350</td><td class="better">320</td><td class="better">290</td></tr>
+            <tr><td>Logistics (A4&ndash;A5)</td><td class="bench">40</td><td class="better">32</td><td class="better">29</td><td class="better">27</td><td class="better">25</td></tr>
+            <tr><td>In-use &amp; end-of-life (B&ndash;C)</td><td class="bench">60</td><td class="better">40</td><td class="better">38</td><td class="better">36</td><td class="better">34</td></tr>
+            <tr><td>Operational energy (50-yr)</td><td class="bench">735</td><td class="better">588</td><td class="better">564</td><td class="better">515</td><td class="better">466</td></tr>
+        </tbody>
+        <tfoot>
+            <tr><td>Total (kgCO₂e/m²)</td><td class="bench">1,285</td><td>1,040</td><td>981</td><td>898</td><td>815</td></tr>
+            <tr><td>vs benchmark</td><td class="bench">baseline</td><td><span class="pill">&minus;19%</span></td><td><span class="pill">&minus;24%</span></td><td><span class="pill">&minus;30%</span></td><td><span class="pill">&minus;37%</span></td></tr>
+        </tfoot>
+    </table>
+
+    <p>The material premium at A1&ndash;A3 is real, and it is repaid, several times over, by lower logistics carbon, fewer replacements, and above all by an operational saving that compounds every year the building stands. The trend across the four projects is consistently downward, with each design improving on the last.</p>
+
+    <div class="pullquote">
+        The headline isn't "concrete is fine despite the carbon." It's that <strong>a whole-of-life view, measured rigorously, changes the verdict entirely</strong>, and Simplicity now has the platform to demonstrate it, project by project.
+    </div>
+
+    <h3>What comes next</h3>
+    <p>This is a foundation, not a finish line. The platform is built to absorb more evidence as it arrives:</p>
+    <ul class="tick">
+        <li><strong>Therm thermal-bridge analysis</strong> to complement the energy models with detailed junction-level heat-loss data, further sharpening the operational numbers.</li>
+        <li><strong>More confirmed project inputs</strong> as Waiatarua, Lake Road and Morningside Drive progress, replacing estimates with measured results.</li>
+        <li><strong>Continued public release</strong> of the interactive tools, so the methodology is not only proven but shared.</li>
+    </ul>
+
+    <div class="callout">
+        <h4>In short</h4>
+        <p style="margin:0;">Simplicity Living has developed a working, evidence-led platform that measures building performance across its entire life, and the early findings make a clear, defensible case that its methodology is on par with, or ahead of, the industry benchmark. The work now is to keep feeding it real data and let the results speak.</p>
+    </div>
+
+    <div class="cover-meta" style="margin-top:2rem;">
+        <div class="by">Platform &amp; analysis by <strong>Nezo</strong> for <strong>Simplicity Living</strong></div>
+        <div class="small">simplicityliving.nezo-app.com</div>
+    </div>
+    <div class="footer-mark"><span>The Simplicity Performance Platform</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ APPENDIX DIVIDER ════════════════════════ -->
+<section class="page appendix-divider">
+    <div class="eyebrow">Appendix</div>
+    <h1>How the evidence<br>was built.</h1>
+    <p class="lead">The front of this report is the story of the platform. This appendix is the story of the work behind it, how four real buildings were measured, modelled, compared and stress-tested to produce every number on the dashboard.</p>
+    <p>A dashboard is only as good as the evidence underneath it. Before a single figure was published, Simplicity and Nezo modelled the structure of a real building in full, built four alternative ways of constructing the same building to compare against, ran a compliant whole-of-life assessment, then went further with purpose-built tools fed by actual site data. What follows is a plain-language walk-through of that body of work.</p>
+    <ul class="ad-list">
+        <li><strong>A &middot;</strong> What we set out to prove, and why measuring it mattered</li>
+        <li><strong>B &middot;</strong> Embodied carbon in depth: Building A's structure and five alternatives (B), its full MBIE scope (B.1), all four buildings (B.2), and fifteen apartment typologies (B.3)</li>
+        <li><strong>C &middot;</strong> Activity (A4&ndash;A5): refining the compliant result with real site data</li>
+        <li><strong>D &middot;</strong> Energy: measuring where it goes, design, services and thermal mass</li>
+        <li><strong>E &middot;</strong> The race: Building A against five methodologies, stage by stage</li>
+        <li><strong>F &middot;</strong> Getting around, waste and maintenance</li>
+        <li><strong>G &middot;</strong> The Simplicity Benchmark: our own scoring methodology</li>
+        <li><strong>H &middot;</strong> An unofficial check against Homestar</li>
+    </ul>
+</section>
+
+<!-- ════════════════════════ A — WHAT WE SET OUT TO PROVE ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix A</span>
+    <h2>What we set out to prove</h2>
+    <p class="lead">Every strand of this work began with the same instinct: you cannot improve what you have not measured, and you cannot defend a methodology you have only asserted.</p>
+
+    <h3>Carbon &mdash; to know where we really stand</h3>
+    <p>We measured our embodied carbon not as a compliance tick-box but to answer a blunt question: against other structural systems, and against the average of completed buildings, are we good, bad, the best, or the worst? Without measuring, that is a matter of opinion. With it, it is a matter of record.</p>
+
+    <h3>Energy &mdash; to tie performance to design</h3>
+    <p>We could read the power bills, but a bill does not tell you <em>why</em>. We wanted to understand how energy use is driven by design: how each project performs, why, and what a design change would do to a resident's bill, and at what cost. More insulation, smaller windows, a different way to heat water, each becomes a question we can answer with numbers rather than hunches.</p>
+
+    <h3>Scoring &mdash; to measure the things we actually want to improve</h3>
+    <p>We also looked, unofficially, at how Building A would fare against an established rating (Appendix H), then built our own progress benchmark around seven key indicators. Appendix G explains why a developer repeating one building type needs a different kind of yardstick, and how ours is designed to keep improving.</p>
+
+    <div class="callout" style="background:#fff8f2;border-color:#ffd9bd;border-left-color:var(--orange);">
+        <h4 style="color:var(--orange-dark);">The thread that ties it together</h4>
+        <p style="margin:0;">Carbon, energy, logistics, waste, durability and transport are all measured on the same four buildings, then placed in one public app, so the findings are shared, the method is transparent, and every project from here is stored and compared the same way.</p>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ B — STRUCTURE + 5 OPTIONS ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix B</span>
+    <h2>Building A's structure, and five ways to build it</h2>
+    <p class="lead">Embodied carbon is the deepest body of work in the platform, so it earns the longest appendix. It begins where the building begins: the structural core of Building A.</p>
+
+    <div class="note small" style="margin-top:0;">
+        <strong>One project, four buildings.</strong> The app is built to host up to four <em>projects</em>, but every case study and every figure in it today comes from a single project, <strong>Waiatarua</strong>, which is made up of <strong>four buildings, A, B, C and D</strong>. Each building was assessed in full. Where this appendix says "the four buildings", it means Waiatarua's A&ndash;D, not four separate projects.</div>
+
+    <p>We first modelled the <strong>core structure of Building A</strong> in Nezo, reading its <strong>cost, carbon and weight</strong> straight off the model, element by element. Then, to give that number meaning, we built <strong>four to five alternative structural designs</strong> for the same building, each a complete model carrying its own cost, carbon and weight. That comparison set is what turns a bare figure into "mid-pack, and here is why".</p>
+
+    <div class="fig">
+        <img src="appendix-img/image1.png" alt="Structural comparison tool: Building A model with cost, carbon and weight charts">
+        <figcaption><strong>The structural comparison tool.</strong> Building A's structure modelled in full, with cost (NZD), upfront carbon (A1&ndash;A5) and weight read straight off the model, element by element.</figcaption>
+    </div>
+    <div class="fig">
+        <img src="appendix-img/image4.png" alt="Building A model with live quantities and totals">
+        <figcaption>Live quantities and totals read straight off the model, each alternative design measured on the same footprint for cost, carbon and weight.</figcaption>
+    </div>
+
+    <div class="callout" style="background:#fff8f2;border-color:#ffd9bd;border-left-color:var(--orange);">
+        <h4 style="color:var(--orange-dark);">The option we actually chose</h4>
+        <p style="margin:0;">We did not pick the lowest-carbon option on paper. We built the <strong>best option that could feasibly be built</strong>, the lowest-carbon choice within the realistic construction cost range, and the lowest cost within that range. In short: the most affordable build at the lowest carbon output its feasible class allows.</p>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ B.1 — FULL MBIE SCOPE ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix B.1</span>
+    <h2>Building A in full: the complete MBIE scope</h2>
+    <p class="lead">The structure is only the start. We then measured Building A's embodied carbon across the <em>full</em> scope the MBIE methodology asks for, not just the frame.</p>
+
+    <p>A credible embodied-carbon figure cannot stop at the structural shell. So the assessment was extended, in three layers, to cover the whole building:</p>
+    <ul class="tick">
+        <li><strong>Core structure</strong>, foundations, columns, beams, slabs and walls, modelled element by element.</li>
+        <li><strong>Envelope</strong>, the cladding and the windows, the layer that keeps the weather out.</li>
+        <li><strong>Internal fit-out</strong>, including finishes, but <strong>excluding joinery and building services</strong>, which sit outside this scope.</li>
+    </ul>
+
+    <p>With the full scope in place, Building A's model exports a complete <strong>whole-of-life assessment under the MBIE-recognised methodology via the Green Star tool</strong>, with no manual re-entry, so the official result and the comparison result come from the same source of truth.</p>
+
+    <div class="fig-2">
+        <div class="fig">
+            <img src="appendix-img/image5.png" alt="Green Star assessment running over the 3D model">
+            <figcaption>The whole-of-life assessment runs directly from the full-scope model.</figcaption>
+        </div>
+        <div class="fig">
+            <img src="appendix-img/image6.png" alt="Green Star MBIE report showing total upfront carbon 2,568,640 kgCO2e">
+            <figcaption><strong>Building A, MBIE methodology:</strong> 2,568,640 kgCO&#8322;e total upfront carbon (A1&ndash;A5), broken down by life-cycle module.</figcaption>
+        </div>
+    </div>
+
+    <div class="callout">
+        <h4>How did we do?</h4>
+        <p style="margin:0;">On the raw material measure where a concrete building is expected to struggle, Building A lands <strong>squarely mid-pack</strong>, not the lowest, not the highest. For a concrete methodology that is a strong result, and it tells us something important: the big wins are downstream, in logistics, durability and operation, and we can chase them <em>without</em> giving up the fast, efficient construction process that defines how Simplicity builds.</p>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ B.2 — THE FOUR BUILDINGS A–D ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix B.2</span>
+    <h2>Then we did it four times over: buildings A to D</h2>
+    <p class="lead">Building A proved the method. We then ran the same full, detailed Nezo model, cost, carbon and weight, across every building at Waiatarua.</p>
+
+    <p>Waiatarua is four buildings, and no two are the same. Each one <strong>gains a floor and generally grows larger</strong> than the last, so a result measured on one cannot simply be assumed for another. <strong>Building D is the largest, eleven levels, with four walk-up apartments annexed to the side.</strong> Each building was modelled in full and assessed to the same depth, so the figures compare like with like.</p>
+
+    <div class="fig-3">
+        <div class="fig">
+            <img src="appendix-img/building-b.png" alt="Building B, full structural model">
+            <figcaption><strong>Building B</strong></figcaption>
+        </div>
+        <div class="fig">
+            <img src="appendix-img/building-c.png" alt="Building C, full structural model">
+            <figcaption><strong>Building C</strong></figcaption>
+        </div>
+        <div class="fig">
+            <img src="appendix-img/building-d.png" alt="Building D, eleven levels with the walk-up apartments annexed to the side">
+            <figcaption><strong>Building D</strong></figcaption>
+        </div>
+    </div>
+    <p class="small muted">Buildings B, C and D, each a full structural model (Building A was shown in B). Each gains a floor and grows larger, Building D reaching eleven levels with the walk-up apartments annexed to the side, and each is measured to the same depth for cost, carbon and weight.</p>
+
+    <div class="callout">
+        <h4>Why do all four</h4>
+        <p style="margin:0;">Measuring every building, not just a representative one, is what lets Waiatarua report a real, building-by-building result rather than an estimate scaled from a single sample. It is more work, and it is the difference between an assertion and a record.</p>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ B.3 — 15 APARTMENT TYPOLOGIES ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix B.3</span>
+    <h2>Hundreds of apartments, fifteen typologies</h2>
+    <p class="lead">Across four buildings there are hundreds of apartments. Modelling every fit-out hundreds of times over would have been unmanageable, so we found the pattern underneath.</p>
+
+    <p>Every apartment carries the same kinds of material, carpets, ceilings, linings, insulation, wall battens, doors and the rest, but it would make no sense to re-model all of it, apartment by apartment, hundreds of times. Instead we reduced the whole development to <strong>fifteen apartment typologies</strong> that capture the real variety, then built <strong>one very detailed model for each typology</strong>.</p>
+
+    <p>Each typology's cost, carbon and weight is <strong>appended to its space</strong> in the model, and that space is then <strong>cloned through the building</strong> wherever that apartment type occurs, and counted into the balance of the whole. It is a single disciplined exercise standing in for hundreds of repetitive ones, and it is a large part of what made a full, honest fit-out assessment feasible at all.</p>
+
+    <div class="fig">
+        <img src="appendix-img/typology-plan.png" alt="The fifteen apartment typologies modelled individually on plan, with Building A assembled behind">
+        <figcaption><strong>The fifteen typologies.</strong> Each apartment type modelled in full and set out on its own floor plan, Types 1A, 2A, 3A and so on, with the 72 units of Building A assembled from them at the back.</figcaption>
+    </div>
+    <div class="fig">
+        <img src="appendix-img/typology-assembled.png" alt="Every apartment typology assembled into Building D, each colour a type cloned through the building">
+        <figcaption><strong>Cloned through the building.</strong> The same typologies assembled into Building D, each colour a type repeated on every floor it occurs, its cost, carbon and weight counted into the whole.</figcaption>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ C — A4/A5 ACTIVITY ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix C</span>
+    <h2>Activity (A4&ndash;A5): refining with real site data</h2>
+    <p class="lead">The Green Star export is our official, MBIE-compliant result. But in the A4&ndash;A5 stages we knew we were doing better than a generic default assumes, so we built sharper tools to prove it with actual site data.</p>
+
+    <p>Transport to site and the construction process itself are where a methodology's logistics show up. A compliant model uses standard national assumptions; Simplicity's shorter programmes and lower resource use are better than standard. So, with Nezo, we built focused tools to refine the inputs with figures specific to our site, our materials and our way of building.</p>
+
+    <div class="fig">
+        <img src="appendix-img/image7.png" alt="App A4 transport result for Waiatarua Building A">
+        <figcaption><strong>A4, true transport to site.</strong> Waiatarua Building A's delivery emissions measured from real routes and loads, with the material breakdown and the levers that keep it low.</figcaption>
+    </div>
+    <div class="fig">
+        <img src="appendix-img/app-a4-nzmap.jpg" alt="App map showing how materials reach the Ascot Avenue site">
+        <figcaption>The same result, told for a non-technical reader: where each material is made and how it travels to Ascot Avenue.</figcaption>
+    </div>
+
+    <h3>A5: the site activity behind the number</h3>
+    <p>We measured on-site activity directly, capturing the shorter build time and reduced plant and labour, and we measured waste in a way anyone can picture (how deep it would stack across the building's own footprint).</p>
+
+    <div class="fig-2">
+        <div class="fig">
+            <img src="appendix-img/image8.png" alt="Construction programme comparative analysis">
+            <figcaption>Construction programme, modelled as a rolling sequence, feeding the A5 carbon.</figcaption>
+        </div>
+        <div class="fig">
+            <img src="appendix-img/image9.png" alt="Weekly site activity by trade, baseline versus Waiatarua">
+            <figcaption>Weekly site activity by trade: Simplicity (colour) against a slower industry baseline (grey).</figcaption>
+        </div>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ D — ENERGY ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix D</span>
+    <h2>Energy: testing the material, not the machine</h2>
+    <p class="lead">Then we looked at energy, operational carbon over fifty years, analysing not just the design and the heating system but the impact of the <em>materials</em> on energy performance, above all the thermal mass of concrete.</p>
+
+    <p>Every project is simulated on EnergyPlus from a full 3D model of the building, every apartment, corridor and service room. Because the heating and cooling system is held constant across projects, the differences that emerge come from the fabric itself, which is exactly the effect we wanted to isolate.</p>
+
+    <div class="fig">
+        <img src="appendix-img/image10.png" alt="EnergyPlus 3D building model coloured by space">
+        <figcaption><strong>The energy model.</strong> The geometry that goes into EnergyPlus, coloured by space, every apartment and service room the simulation solves for.</figcaption>
+    </div>
+    <div class="fig-2">
+        <div class="fig">
+            <img src="appendix-img/image11.png" alt="Simplicity projects compared on energy, each beating the last">
+            <figcaption>Every project must beat the one before it, modelled energy use falling 120 &rarr; 95 kWh/m&#178;/yr.</figcaption>
+        </div>
+        <div class="fig">
+            <img src="appendix-img/image12.png" alt="Apartment energy breakdown and thermal analysis">
+            <figcaption>Apartment-level breakdown: where energy is used, and how thermal mass changes the heating and cooling load.</figcaption>
+        </div>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ E — THE RACE ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix E</span>
+    <h2>The race: five ways to build Building A</h2>
+    <p class="lead">With embodied and operational carbon both measured, we had everything we needed on Building A. We staged the comparison as a three-round race, this time leaving cost aside (other than this note, so it is not forgotten) so carbon could lead.</p>
+
+    <p>The Ascot Building A report is the baseline. We treat each measurement as a round in a race to make the story easy to follow: whole-of-life embodied carbon first, then fifty years of energy, then the final board with A5 substantiated from measured site data. Of course mass timber (CLT) is expected to win on embodied carbon alone, the real question is whether a concrete methodology can close the gap once the whole life is counted.</p>
+
+    <div class="fig">
+        <img src="appendix-img/image13.png" alt="Work completed matrix: Building A fully assessed, Buildings B-D partially">
+        <figcaption><strong>The body of evidence.</strong> Building A carries the complete analysis, every row; the rest of the portfolio shares its core assessments.</figcaption>
+    </div>
+
+    <h3>Round 1 &mdash; whole-of-life embodied carbon</h3>
+    <div class="fig">
+        <img src="appendix-img/image14.png" alt="Race round one: whole-of-life embodied carbon, CLT leads Simplicity by 3%">
+        <figcaption>Across A1&ndash;C4, mass timber still leads, but the gap to Simplicity has closed from 20% to just 3%. Timber needs replacing and releases its stored carbon at end of life; concrete and brick are simply still there in year fifty.</figcaption>
+    </div>
+
+    <h3>Round 2 &mdash; add fifty years of energy</h3>
+    <div class="fig">
+        <img src="appendix-img/image15.png" alt="Race round two: adding fifty years of operational energy, Simplicity takes the lead">
+        <figcaption>Add operational emissions across B6, and the lead changes hands, the thermal-mass advantage puts Simplicity in front.</figcaption>
+    </div>
+
+    <h3>The final board</h3>
+    <div class="fig">
+        <img src="appendix-img/image16.png" alt="Race final board: Simplicity 1,142 kgCO2e/m2, 18% below reference, ahead of all methodologies">
+        <figcaption><strong>Whole-of-life carbon, A5 substantiated from measured site data.</strong> Simplicity finishes 257 kgCO&#8322;e/m&#178; clear, 18% below the reference building over fifty years, ahead of mass timber, steel and precast, and every metre of that lead is measured rather than asserted.</figcaption>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ F — GETTING AROUND / WASTE / MAINTENANCE ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix F</span>
+    <h2>Getting around, waste &amp; maintenance</h2>
+    <p class="lead">Three further dimensions, each measured in a way that turns an abstract figure into something a reader can picture.</p>
+
+    <div class="two-col">
+        <div>
+            <h4>Getting Around</h4>
+            <p class="small muted">A route finder on a real Auckland map measures the walk, drive and public-transport time from each community to the destinations residents actually use, so location is judged on real routes, not circles on a map.</p>
+        </div>
+        <div>
+            <h4>Waste &amp; Maintenance</h4>
+            <p class="small muted">Waste is expressed as a depth across the building's own footprint; maintenance is modelled as total cost of ownership over 20&ndash;50 years, both making an abstract number tangible.</p>
+        </div>
+    </div>
+    <div class="fig">
+        <img src="appendix-img/app-getting-around.jpg" alt="Getting Around route finder showing a real road route to Auckland City Hospital">
+        <figcaption><strong>Getting Around.</strong> Real routes on a real Auckland map, here from Waiatarua to Auckland City Hospital, by walk, drive or public transport.</figcaption>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ G — THE SIMPLICITY BENCHMARK (SCORING) ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix G</span>
+    <h2>The Simplicity Benchmark: our own scoring methodology</h2>
+    <p class="lead">A scoring system of Simplicity's own, built because a developer repeating one building type needs a different kind of yardstick, one tuned to what actually varies between near-identical projects.</p>
+
+    <p>It is <strong>not a competitor to existing ratings</strong>, which are designed to capture the whole sector and do that job well. Simplicity's case is unusual: a single large developer delivering one building type, multi-storey build-to-rent apartments, with repeatable designs. A whole-sector rating necessarily lacks the flexibility to tune to that narrow, repeated case. A purpose-built benchmark lets Simplicity measure exactly what varies between projects, showcase the genuine things it does well, and improve project to project against an <strong>evolving</strong> yardstick that keeps raising the bar as each design gets better.</p>
+
+    <h3>The seven modules, each scored out of 20</h3>
+    <div class="mod-tiles">
+        <div class="mod-tile"><span class="dot" style="background:#ff6600"></span><div class="mt-body"><div class="mt-name">Energy to Live</div><div class="mt-sub">energy to run the homes &amp; shared services</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#E0A800"></span><div class="mt-body"><div class="mt-name">Comfort at Home</div><div class="mt-sub">warmth, summer heat, fresh &amp; dry air</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#795548"></span><div class="mt-body"><div class="mt-name">Carbon to Build</div><div class="mt-sub">embodied carbon, upfront &amp; later-life</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#4CAF50"></span><div class="mt-body"><div class="mt-name">Materials that Matter</div><div class="mt-sub">sourcing, finishes, repairability</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#2196F3"></span><div class="mt-body"><div class="mt-name">Water to Live</div><div class="mt-sub">drinking-water demand &amp; leak response</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#009688"></span><div class="mt-body"><div class="mt-name">Waste on Site</div><div class="mt-sub">waste generated, reused &amp; recycled</div></div><span class="mt-max">/20</span></div>
+        <div class="mod-tile"><span class="dot" style="background:#9C27B0"></span><div class="mt-body"><div class="mt-name">Getting Around</div><div class="mt-sub">access to transport &amp; daily needs</div></div><span class="mt-max">/20</span></div>
+    </div>
+
+    <h4>What makes the score trustworthy</h4>
+    <ul class="tick">
+        <li><strong>Each module stands on its own</strong>, so a strength cannot average out a weakness.</li>
+        <li><strong>Calculated upward from evidence.</strong> Enter the actual value and evidence for each criterion and sum the points; never enter a module total and split it down.</li>
+        <li><strong>"Not evidenced" is not zero.</strong> A criterion not yet assessed is shown as unknown, so a card reads "10 points evidenced, 6 not yet assessed" rather than a misleading 10/20.</li>
+        <li><strong>Three separate views</strong>, design forecast, completed building and in-use, so a promise is never shown as a delivered result.</li>
+        <li><strong>Neutral progress language</strong> and no single headline star, because the point is to find the next improvement, not to market a grade.</li>
+    </ul>
+
+    <div class="note small">
+        Status: the benchmark is a proposed pilot methodology (v0.2), for back-testing. It is an internal improvement benchmark, not a certification or an external-rating equivalent, and it is documented as a living, dated decision record so the method can evolve without rewriting history.
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+<!-- ════════════════════════ H — UNOFFICIAL HOMESTAR CHECK ════════════════════════ -->
+<section class="page appendix-start">
+    <span class="app-tag">Appendix H</span>
+    <h2>An unofficial check against Homestar</h2>
+    <p class="lead">Before building our own benchmark, we wanted to know where Building A would land against an established New Zealand rating, so we assessed it, unofficially, against the Homestar credit requirements.</p>
+
+    <p>Homestar, run by the New Zealand Green Building Council, is a well-established and widely respected rating for New Zealand homes and apartments. We carried out a <strong>detailed, internal assessment of Building A against its credit requirements</strong>, an unofficial exercise to understand how the building would score, not a formal submission or a certified rating.</p>
+
+    <p>The exercise was valuable on its own terms. It gave an independent reference point for where Building A sits, confirmed the areas where Simplicity already performs strongly, and highlighted where the biggest opportunities to improve lie. It also clarified the case for a complementary, tailored benchmark: an established whole-sector rating answers "is this a good building by national standards?", while the Simplicity Benchmark (Appendix G) answers "where can this repeatable design improve next?".</p>
+
+    <div class="callout" style="background:#fff8f2;border-color:#ffd9bd;border-left-color:var(--orange);">
+        <h4 style="color:var(--orange-dark);">Why run both</h4>
+        <p style="margin:0;">An established rating provides external context and credibility; the in-house benchmark provides the fine-grained, project-to-project improvement signal a repeat-design developer needs. The two are complementary, and neither replaces the other.</p>
+    </div>
+
+    <div class="cover-meta" style="margin-top:1.6rem;">
+        <div class="by">Platform &amp; analysis by <strong>Nezo</strong> for <strong>Simplicity Living</strong></div>
+        <div class="small">simplicityliving.nezo-app.com</div>
+    </div>
+    <div class="footer-mark"><span>Appendix &middot; How the evidence was built</span><span>Prepared by Nezo</span></div>
+</section>
+
+</body>
+</html>
